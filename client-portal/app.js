@@ -15,7 +15,7 @@ const state = {
   token: safe.get("localStorage", "flowline_session") || safe.get("sessionStorage", "flowline_session"),
   client: null,
   data: null,
-  adminCode: safe.get("sessionStorage", "flowline_admin"),
+  adminCode: safe.get("localStorage", "flowline_admin") || safe.get("sessionStorage", "flowline_admin"),
   admin: false,
   view: "overview",
   filters: { invoices: "all", approvals: "pending", files: "" },
@@ -252,12 +252,12 @@ function loginScreen() {
 }
 function adminLoginScreen() {
   document.title = "Studio workspace — Flowline Studio";
-  $("#app").innerHTML = `<main class="auth-shell"><section class="auth-card"><div class="auth-top">${brand()}</div><div class="auth-copy"><div class="eyebrow">TEAM ACCESS</div><h1>Studio<br><span>workspace.</span></h1><p>Sign in to manage client access, projects and updates.</p></div><form id="admin-login" class="login-form"><label for="admin-code">Administrator code</label><input id="admin-code" type="password" autocomplete="current-password" placeholder="Enter admin code" required /><button class="btn primary lg">Open workspace ${icon("arrow", 16)}</button><p class="form-error" id="login-error" aria-live="polite"></p></form><div class="auth-foot"><a href="#" id="back-login">← Back to client access</a></div></section>${authSide("admin")}</main>`;
+  $("#app").innerHTML = `<main class="auth-shell"><section class="auth-card"><div class="auth-top">${brand()}</div><div class="auth-copy"><div class="eyebrow">TEAM ACCESS</div><h1>Studio<br><span>workspace.</span></h1><p>Sign in to manage client access, projects and updates.</p></div><form id="admin-login" class="login-form"><label for="admin-code">Administrator code</label><input id="admin-code" type="password" autocomplete="current-password" placeholder="Enter admin code" required /><label class="remember-option"><input id="remember-admin" type="checkbox" checked /><span>Remember this device</span></label><button class="btn primary lg">Open workspace ${icon("arrow", 16)}</button><p class="form-error" id="login-error" aria-live="polite"></p></form><div class="auth-foot"><a href="#" id="back-login">← Back to client access</a></div></section>${authSide("admin")}</main>`;
   $("#back-login").onclick = e => { e.preventDefault(); loginScreen(); };
   $("#admin-login").onsubmit = async e => {
     e.preventDefault();
     const b = e.submitter || $(".btn.primary", e.target); b.disabled = true;
-    try { const code = $("#admin-code").value.trim(); await call("admin_login", { code }); state.adminCode = code; state.admin = true; safe.set("sessionStorage", "flowline_admin", code); await loadAdmin(); }
+    try { const code = $("#admin-code").value.trim(); await call("admin_login", { code }); state.adminCode = code; state.admin = true; safe.set($("#remember-admin").checked ? "localStorage" : "sessionStorage", "flowline_admin", code); if ($("#remember-admin").checked) safe.del("sessionStorage", "flowline_admin"); await loadAdmin(); }
     catch (err) { $("#login-error").textContent = err.message; }
     finally { b.disabled = false; }
   };
@@ -540,7 +540,7 @@ function renderAdmin() {
   <div class="toolbar"><div class="search wide"><span>${icon("search", 15)}</span><input id="admin-search" type="search" placeholder="Search clients and projects" value="${esc(state.adminQ)}" aria-label="Search clients and projects"></div></div>
   <section class="panel"><div class="panel-head"><h2>Clients</h2><span class="muted-label">ACCESS MANAGEMENT</span></div><div class="table-wrap" id="client-table">${clientTable(d, q)}</div></section>
   <section class="panel"><div class="panel-head"><h2>All projects</h2></div><div class="table-wrap" id="project-table">${projectTable(d, q)}</div></section></main></div>`;
-  $("#admin-out").onclick = () => { state.admin = false; state.adminCode = null; state.adminData = null; safe.del("sessionStorage", "flowline_admin"); loginScreen(); };
+  $("#admin-out").onclick = () => { state.admin = false; state.adminCode = null; state.adminData = null; safe.del("sessionStorage", "flowline_admin"); safe.del("localStorage", "flowline_admin"); loginScreen(); };
   $("#new-client").onclick = createClient;
   $("#admin-search").oninput = e => { state.adminQ = e.target.value; const qq = state.adminQ.trim().toLowerCase(); $("#client-table").innerHTML = clientTable(d, qq); $("#project-table").innerHTML = projectTable(d, qq); wireAdminTables(); };
   wireAdminTables();
@@ -601,7 +601,7 @@ async function boot() {
   if (state.adminCode) {
     bootScreen();
     try { await call("admin_login", { code: state.adminCode }); await loadAdmin(); return; }
-    catch { state.adminCode = null; safe.del("sessionStorage", "flowline_admin"); }
+    catch { state.adminCode = null; safe.del("sessionStorage", "flowline_admin"); safe.del("localStorage", "flowline_admin"); }
   }
   loginScreen();
 }

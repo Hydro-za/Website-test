@@ -107,23 +107,12 @@ const ICON = {
 };
 const icon = (n, s = 18) => `<svg class="ic" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n] || ""}</svg>`;
 
-/* ---------- theme ---------- */
-function applyTheme(t) {
-  document.documentElement.dataset.theme = t;
-  const m = $('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#0b1220" : "#ffffff";
-}
+/* ---------- fixed light theme ---------- */
 function initTheme() {
-  const saved = safe.get("localStorage", "flowline_theme");
-  applyTheme(saved || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  document.documentElement.dataset.theme = "light";
+  const m = $('meta[name="theme-color"]');
+  if (m) m.content = "#ffffff";
 }
-function toggleTheme() {
-  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  safe.set("localStorage", "flowline_theme", next);
-  applyTheme(next);
-  $$("[data-theme-toggle]").forEach(b => b.innerHTML = icon(next === "dark" ? "sun" : "moon"));
-}
-const themeButton = () => `<button class="icon-btn" data-theme-toggle aria-label="Toggle dark mode" title="Toggle dark mode">${icon(document.documentElement.dataset.theme === "dark" ? "sun" : "moon")}</button>`;
-const wireTheme = () => $$("[data-theme-toggle]").forEach(b => b.onclick = toggleTheme);
 
 /* ---------- api / toast ---------- */
 async function call(action, payload = {}, admin = false) {
@@ -245,8 +234,7 @@ function authSide(kind) {
 function loginScreen() {
   stopPolling();
   document.title = "Client Portal — Flowline Studio";
-  $("#app").innerHTML = `<main class="auth-shell"><section class="auth-card"><div class="auth-top">${brand()}${themeButton()}</div><div class="auth-copy"><div class="eyebrow">CLIENT ACCESS</div><h1>Your project,<br><span>all in one place.</span></h1><p>Sign in with the private access code supplied by Flowline Studio.</p></div><form id="client-login" class="login-form"><label for="access-code">Your access code</label><input id="access-code" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" placeholder="Enter your client code" required /><label class="remember-option"><input id="remember-device" type="checkbox" checked /><span>Remember me on this device</span></label><button class="btn primary lg">Continue ${icon("arrow", 16)}</button><p class="form-error" id="login-error" aria-live="polite"></p></form><div class="auth-foot"><span>Need help accessing your account?</span><a href="mailto:${SUPPORT_EMAIL}">Contact support</a><span class="admin-access"><a href="#" id="admin-link">Studio admin access →</a></span></div></section>${authSide("client")}</main>`;
-  wireTheme();
+  $("#app").innerHTML = `<main class="auth-shell"><section class="auth-card"><div class="auth-top">${brand()}</div><div class="auth-copy"><div class="eyebrow">CLIENT ACCESS</div><h1>Your project,<br><span>all in one place.</span></h1><p>Sign in with the private access code supplied by Flowline Studio.</p></div><form id="client-login" class="login-form"><label for="access-code">Your access code</label><input id="access-code" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" placeholder="Enter your client code" required /><label class="remember-option"><input id="remember-device" type="checkbox" checked /><span>Remember me on this device</span></label><button class="btn primary lg">Continue ${icon("arrow", 16)}</button><p class="form-error" id="login-error" aria-live="polite"></p></form><div class="auth-foot"><span>Need help accessing your account?</span><a href="mailto:${SUPPORT_EMAIL}">Contact support</a><span class="admin-access"><a href="#" id="admin-link">Studio admin access →</a></span></div></section>${authSide("client")}</main>`;
   $("#client-login").addEventListener("submit", async e => {
     e.preventDefault();
     const b = e.submitter || $(".btn.primary", e.target);
@@ -264,8 +252,7 @@ function loginScreen() {
 }
 function adminLoginScreen() {
   document.title = "Studio workspace — Flowline Studio";
-  $("#app").innerHTML = `<main class="auth-shell"><section class="auth-card"><div class="auth-top">${brand()}${themeButton()}</div><div class="auth-copy"><div class="eyebrow">TEAM ACCESS</div><h1>Studio<br><span>workspace.</span></h1><p>Sign in to manage client access, projects and updates.</p></div><form id="admin-login" class="login-form"><label for="admin-code">Administrator code</label><input id="admin-code" type="password" autocomplete="current-password" placeholder="Enter admin code" required /><button class="btn primary lg">Open workspace ${icon("arrow", 16)}</button><p class="form-error" id="login-error" aria-live="polite"></p></form><div class="auth-foot"><a href="#" id="back-login">← Back to client access</a></div></section>${authSide("admin")}</main>`;
-  wireTheme();
+  $("#app").innerHTML = `<main class="auth-shell"><section class="auth-card"><div class="auth-top">${brand()}</div><div class="auth-copy"><div class="eyebrow">TEAM ACCESS</div><h1>Studio<br><span>workspace.</span></h1><p>Sign in to manage client access, projects and updates.</p></div><form id="admin-login" class="login-form"><label for="admin-code">Administrator code</label><input id="admin-code" type="password" autocomplete="current-password" placeholder="Enter admin code" required /><button class="btn primary lg">Open workspace ${icon("arrow", 16)}</button><p class="form-error" id="login-error" aria-live="polite"></p></form><div class="auth-foot"><a href="#" id="back-login">← Back to client access</a></div></section>${authSide("admin")}</main>`;
   $("#back-login").onclick = e => { e.preventDefault(); loginScreen(); };
   $("#admin-login").onsubmit = async e => {
     e.preventDefault();
@@ -297,9 +284,8 @@ function updateBadges() {
 }
 function shell(active, title, subtitle, body) {
   const name = state.client?.name || "Client";
-  $("#app").innerHTML = `<div class="app-shell"><header class="topbar">${brand()}<div class="user-chip"><span class="user-name">${esc(name)}</span><span class="avatar">${esc(name.slice(0, 1).toUpperCase())}</span>${themeButton()}<button class="btn sm" id="logout">Sign out</button></div></header><div class="layout"><nav class="sidebar" aria-label="Portal sections"><div class="nav-caption">WORKSPACE</div>${VIEWS.map(v => navBtn(v[0], v[1], v[2], active)).join("")}</nav><main class="content" id="main"><div class="page-heading"><div><h1>${title}</h1><p>${subtitle}</p></div></div>${body}</main></div></div>`;
+  $("#app").innerHTML = `<div class="app-shell"><header class="topbar">${brand()}<div class="user-chip"><span class="user-name">${esc(name)}</span><span class="avatar">${esc(name.slice(0, 1).toUpperCase())}</span><button class="btn sm" id="logout">Sign out</button></div></header><div class="layout"><nav class="sidebar" aria-label="Portal sections"><div class="nav-caption">WORKSPACE</div>${VIEWS.map(v => navBtn(v[0], v[1], v[2], active)).join("")}</nav><main class="content" id="main"><div class="page-heading"><div><h1>${title}</h1><p>${subtitle}</p></div></div>${body}</main></div></div>`;
   $("#logout").onclick = signOut;
-  wireTheme();
 }
 function signOut() {
   state.token = null; state.client = null; state.data = null;
@@ -549,12 +535,11 @@ function renderAdmin() {
   const d = state.adminData;
   document.title = "Studio workspace — Flowline Studio";
   const q = state.adminQ.trim().toLowerCase();
-  $("#app").innerHTML = `<div class="app-shell"><header class="topbar">${brand()}<div class="user-chip"><span class="user-name">Studio administration</span>${themeButton()}<button class="btn sm" id="admin-out">Sign out</button></div></header><main class="admin-layout"><div class="page-heading"><div><h1>Client workspace</h1><p>Manage access codes, projects and client activity.</p></div><button class="btn primary" id="new-client">${icon("plus", 16)} Add client</button></div>
+  $("#app").innerHTML = `<div class="app-shell"><header class="topbar">${brand()}<div class="user-chip"><span class="user-name">Studio administration</span><button class="btn sm" id="admin-out">Sign out</button></div></header><main class="admin-layout"><div class="page-heading"><div><h1>Client workspace</h1><p>Manage access codes, projects and client activity.</p></div><button class="btn primary" id="new-client">${icon("plus", 16)} Add client</button></div>
   <section class="card-grid"><div class="stat-card static"><div class="muted-label">Total clients</div><div class="stat-value">${d.clients.length}</div></div><div class="stat-card static"><div class="muted-label">Active projects</div><div class="stat-value">${d.projects.filter(p => p.status !== "completed").length}</div></div><div class="stat-card static"><div class="muted-label">Pending approvals</div><div class="stat-value">${d.approvals.filter(a => a.status === "pending").length}</div></div></section>
   <div class="toolbar"><div class="search wide"><span>${icon("search", 15)}</span><input id="admin-search" type="search" placeholder="Search clients and projects" value="${esc(state.adminQ)}" aria-label="Search clients and projects"></div></div>
   <section class="panel"><div class="panel-head"><h2>Clients</h2><span class="muted-label">ACCESS MANAGEMENT</span></div><div class="table-wrap" id="client-table">${clientTable(d, q)}</div></section>
   <section class="panel"><div class="panel-head"><h2>All projects</h2></div><div class="table-wrap" id="project-table">${projectTable(d, q)}</div></section></main></div>`;
-  wireTheme();
   $("#admin-out").onclick = () => { state.admin = false; state.adminCode = null; state.adminData = null; safe.del("sessionStorage", "flowline_admin"); loginScreen(); };
   $("#new-client").onclick = createClient;
   $("#admin-search").oninput = e => { state.adminQ = e.target.value; const qq = state.adminQ.trim().toLowerCase(); $("#client-table").innerHTML = clientTable(d, qq); $("#project-table").innerHTML = projectTable(d, qq); wireAdminTables(); };

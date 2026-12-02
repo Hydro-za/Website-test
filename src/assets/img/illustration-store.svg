@@ -1,32 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 620" role="img" aria-label="Illustration of an online store with product cards and a shopping cart">
-<rect width="800" height="620" rx="28" fill="#eef3f8"/>
-<g stroke="#172b45" stroke-width="3">
-<rect x="100" y="80" width="600" height="430" rx="18" fill="#fff"/>
-<path d="M100 136h600" stroke="#dbe6f2"/>
-<circle cx="130" cy="108" r="7" fill="#6c91bd" stroke="none"/><circle cx="154" cy="108" r="7" fill="#9db4ce" stroke="none"/><circle cx="178" cy="108" r="7" fill="#c2d0df" stroke="none"/>
-<rect x="260" y="94" width="230" height="28" rx="14" fill="#eaf0f7" stroke="#cbd9e8" stroke-width="2"/>
-<path d="M640 96h8l5 18h20l5-14h-30" fill="none" stroke="#315f91" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="656" cy="122" r="3" fill="#315f91" stroke="none"/><circle cx="672" cy="122" r="3" fill="#315f91" stroke="none"/>
-<rect x="126" y="150" width="548" height="0" fill="none"/>
-<rect x="126" y="170" width="150" height="190" rx="14" fill="#fff" stroke="#cbd9e8" stroke-width="2"/>
-<rect x="138" y="182" width="126" height="102" rx="10" fill="#eaf0f7" stroke="none"/><rect x="166" y="196" width="70" height="70" rx="10" fill="#8caed0" stroke="none"/>
-<rect x="140" y="298" width="86" height="10" rx="5" fill="#cbd9e8" stroke="none"/>
-<rect x="140" y="318" width="50" height="14" rx="6" fill="#172b45" stroke="none"/>
-<circle cx="246" cy="324" r="16" fill="#315f91" stroke="none"/><path d="M246 316v16M238 324h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="300" y="170" width="150" height="190" rx="14" fill="#fff" stroke="#cbd9e8" stroke-width="2"/>
-<rect x="312" y="182" width="126" height="102" rx="10" fill="#eaf0f7" stroke="none"/><circle cx="375" cy="231" r="38" fill="#477db4" stroke="none"/>
-<rect x="314" y="298" width="86" height="10" rx="5" fill="#cbd9e8" stroke="none"/>
-<rect x="314" y="318" width="50" height="14" rx="6" fill="#172b45" stroke="none"/>
-<circle cx="420" cy="324" r="16" fill="#315f91" stroke="none"/><path d="M420 316v16M412 324h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="474" y="170" width="150" height="190" rx="14" fill="#fff" stroke="#cbd9e8" stroke-width="2"/>
-<rect x="486" y="182" width="126" height="102" rx="10" fill="#eaf0f7" stroke="none"/><path d="M549 192l42 76h-84z" fill="#9db4ce" stroke="none"/>
-<rect x="488" y="298" width="86" height="10" rx="5" fill="#cbd9e8" stroke="none"/>
-<rect x="488" y="318" width="50" height="14" rx="6" fill="#172b45" stroke="none"/>
-<circle cx="594" cy="324" r="16" fill="#315f91" stroke="none"/><path d="M594 316v16M586 324h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-<rect x="126" y="378" width="548" height="104" rx="14" fill="#315f91" stroke="none"/>
-<rect x="154" y="402" width="190" height="16" rx="8" fill="#fff" stroke="none" opacity=".92"/>
-<rect x="154" y="430" width="140" height="10" rx="5" fill="#fff" stroke="none" opacity=".6"/>
-<rect x="154" y="452" width="96" height="16" rx="8" fill="#172b45" stroke="none" opacity="0"/>
-<rect x="520" y="404" width="128" height="40" rx="10" fill="#fff" stroke="none"/><rect x="540" y="419" width="88" height="10" rx="5" fill="#315f91" stroke="none"/>
-</g>
-<circle cx="672" cy="498" r="56" fill="#d8e6f4" stroke="#315f91" stroke-width="3"/>
-<path d="M648 478h10l6 26h26l6-20h-40" fill="none" stroke="#315f91" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="670" cy="516" r="4" fill="#315f91"/><circle cx="692" cy="516" r="4" fill="#315f91"/>
-<circle cx="706" cy="462" r="15" fill="#172b45"/><text x="706" y="468" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#fff">3</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 620" role="img" aria-label="Premium ecommerce storefront mockup with floating product and checkout cards">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#f7faff"/><stop offset="1" stop-color="#e8f0fc"/></linearGradient><linearGradient id="prod" x2="1" y2="1"><stop stop-color="#d7e7f8"/><stop offset="1" stop-color="#8faed2"/></linearGradient><linearGradient id="blue" x2="1" y2="1"><stop stop-color="#76a9e8"/><stop offset="1" stop-color="#245ca8"/></linearGradient><filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="13"/><feOffset dy="13"/><feComponentTransfer><feFuncA type="linear" slope=".18"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="800" height="620" rx="34" fill="url(#bg)"/><circle cx="400" cy="300" r="230" fill="#d9e8fb" opacity=".55"/><circle cx="400" cy="300" r="190" fill="none" stroke="#b8d0f0" stroke-width="2"/>
+<g filter="url(#shadow)" transform="rotate(-3 390 300)"><rect x="100" y="100" width="560" height="380" rx="19" fill="#fff" stroke="#d8e4f2" stroke-width="2"/><path d="M100 119q0-19 19-19h522q19 0 19 19v42H100z" fill="#fff"/><circle cx="127" cy="126" r="5" fill="#8eacd0"/><circle cx="145" cy="126" r="5" fill="#c2d2e6"/><circle cx="163" cy="126" r="5" fill="#dbe5f0"/><rect x="255" y="114" width="230" height="22" rx="11" fill="#f0f5fb"/><text x="127" y="191" fill="#1c3554" font-family="Arial" font-size="17" font-weight="700">YOUR STORE</text><text x="127" y="211" fill="#8195af" font-family="Arial" font-size="9" letter-spacing="1.3">CURATED FOR YOUR CUSTOMERS</text>
+<g><rect x="126" y="232" width="150" height="180" rx="12" fill="#fff" stroke="#e0e9f3"/><rect x="138" y="244" width="126" height="100" rx="9" fill="#edf3fa"/><rect x="172" y="259" width="58" height="70" rx="13" fill="url(#prod)"/><rect x="140" y="358" width="85" height="8" rx="4" fill="#c6d6e8"/><rect x="140" y="377" width="53" height="14" rx="6" fill="#1c3554"/><circle cx="247" cy="384" r="13" fill="#315f91"/><path d="M247 378v12m-6-6h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>
+<g><rect x="294" y="232" width="150" height="180" rx="12" fill="#fff" stroke="#e0e9f3"/><rect x="306" y="244" width="126" height="100" rx="9" fill="#edf3fa"/><circle cx="369" cy="294" r="32" fill="url(#blue)"/><rect x="308" y="358" width="85" height="8" rx="4" fill="#c6d6e8"/><rect x="308" y="377" width="53" height="14" rx="6" fill="#1c3554"/><circle cx="415" cy="384" r="13" fill="#315f91"/><path d="M415 378v12m-6-6h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>
+<g><rect x="462" y="232" width="170" height="180" rx="12" fill="#fff" stroke="#e0e9f3"/><rect x="474" y="244" width="146" height="100" rx="9" fill="#edf3fa"/><path d="M547 253l42 80h-84z" fill="#9db8d8"/><rect x="476" y="358" width="85" height="8" rx="4" fill="#c6d6e8"/><rect x="476" y="377" width="53" height="14" rx="6" fill="#1c3554"/><circle cx="603" cy="384" r="13" fill="#315f91"/><path d="M603 378v12m-6-6h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g><rect x="126" y="426" width="506" height="34" rx="8" fill="#edf3fa"/><rect x="145" y="439" width="110" height="8" rx="4" fill="#b7cbe3"/><rect x="520" y="433" width="92" height="20" rx="6" fill="#315f91"/></g>
+<g filter="url(#shadow)" transform="rotate(7 620 410)"><rect x="555" y="350" width="190" height="155" rx="17" fill="#fff" stroke="#dce7f4" stroke-width="2"/><text x="577" y="381" fill="#1c3554" font-family="Arial" font-size="11" font-weight="700" letter-spacing="1">YOUR BAG</text><circle cx="591" cy="416" r="20" fill="#e4eef9"/><rect x="620" y="405" width="94" height="7" rx="3" fill="#b8cbe1"/><rect x="620" y="421" width="66" height="7" rx="3" fill="#e0e9f3"/><path d="M577 452h146" stroke="#e5edf6"/><rect x="577" y="466" width="146" height="25" rx="8" fill="url(#blue)"/><text x="650" y="482" text-anchor="middle" fill="#fff" font-family="Arial" font-size="9" font-weight="700" letter-spacing="1">CHECKOUT</text></g>
+<g fill="#315f91" font-family="Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="1.4"><text x="58" y="555">BROWSE. CHOOSE. CHECK OUT.</text><text x="660" y="555">SHOP / 03</text></g><circle cx="40" cy="548" r="5" fill="#3978d4"/></svg>

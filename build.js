@@ -104,15 +104,46 @@ const reveal = ' data-reveal';
 
 /* ------------------------------ sections ------------------------------ */
 function flowlineEngineMarkup() {
-  return '<div class="flowline-studio-scene" data-flowline-engine role="img" aria-label="A detailed 3D creative studio workspace representing website design, ecommerce, business systems and creative production">' +
-    '<div class="studio-glow"></div><div class="studio-platform"><i></i></div>' +
-    '<div class="studio-monitor"><div class="studio-screen"><div class="studio-web"><header><b><i></i> FLOWLINE</b><span>DESIGN / BUILD / GROW</span></header><small>DIGITAL EXPERIENCES</small><strong>Make your<br><em>next move.</em></strong><div class="studio-web__art"></div><footer>WEBSITES　•　ECOMMERCE　•　SYSTEMS</footer></div></div><div class="studio-monitor__stem"></div></div>' +
-    '<div class="studio-edit"><div class="studio-edit__screen"><div class="studio-edit__image">▶</div><div class="studio-edit__timeline"><i></i><i></i><i></i></div></div><div class="studio-edit__stem"></div></div>' +
-    '<div class="studio-laptop"><div class="studio-laptop__screen"><div class="studio-shop"><b>YOUR ONLINE STORE</b><div><i></i><i></i><i></i></div><span>PRODUCTS　　CART　　CHECKOUT</span></div></div><div class="studio-laptop__base"></div></div>' +
-    '<div class="studio-tablet"><div class="studio-tablet__screen"><b>FLOW / OPS</b><small>BUSINESS OVERVIEW</small><strong>24　86</strong><div class="studio-chart"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>' +
-    '<div class="studio-phone"><i></i><b></b><span></span></div><div class="studio-headphones"><i></i><b></b></div><div class="studio-camera"><i></i><b></b></div><div class="studio-plant"><i></i><i></i><b></b></div>' +
-    '<div class="studio-chip studio-chip--web">WEB DESIGN</div><div class="studio-chip studio-chip--systems">BUSINESS SYSTEMS</div><div class="studio-chip studio-chip--creative">CREATIVE PRODUCTION</div>' +
-    '<div class="studio-caption"><span>● &nbsp; A CONNECTED CREATIVE STUDIO</span><b>FLOWLINE STUDIO</b></div></div>';
+  return `
+    <div class="flowline-engine" data-flowline-engine role="img" aria-label="A connected 3D composition representing Flowline Studio website design, ecommerce, business systems and creative production">
+      <div class="flowline-engine__halo"></div>
+      <div class="flowline-engine__orbit flowline-engine__orbit--one"></div>
+      <div class="flowline-engine__orbit flowline-engine__orbit--two"></div>
+      <div class="flowline-engine__scene">
+        <div class="engine-device engine-device--laptop">
+          <div class="engine-laptop__screen">
+            <div class="engine-site">
+              <div class="engine-site__nav"><b><i></i> FLOWLINE</b><span>DESIGN · BUILD · GROW</span><em>↗</em></div>
+              <div class="engine-site__body"><small>DIGITAL EXPERIENCES</small><strong>Make your<br><i>next move.</i></strong><span></span><span></span><span></span></div>
+              <div class="engine-site__footer"><b>01 / STRATEGY</b><b>02 / DESIGN</b><b>03 / DELIVERY</b></div>
+            </div>
+          </div>
+          <div class="engine-laptop__base"><div class="engine-laptop__keys"></div><div class="engine-laptop__trackpad"></div></div>
+        </div>
+        <div class="engine-card engine-card--systems">
+          <div class="engine-card__top"><span class="engine-dot"></span><b>FLOW / OPS</b><small>BUSINESS SYSTEMS</small></div>
+          <div class="engine-system__heading"><span>Overview</span><b>↗</b></div>
+          <div class="engine-system__stats"><div><small>ACTIVE JOBS</small><b>24</b></div><div><small>COMPLETED</small><b>86</b></div></div>
+          <div class="engine-system__rows"><i></i><i></i><i></i></div>
+          <span class="engine-card__label">CUSTOM SYSTEMS</span>
+        </div>
+        <div class="engine-card engine-card--store">
+          <div class="engine-store__top"><b>YOUR STORE</b><span>⌕　♡　bag</span></div>
+          <div class="engine-store__product"><div class="engine-product-shape"></div><div class="engine-product-shape engine-product-shape--two"></div></div>
+          <div class="engine-store__caption"><b>ONLINE SHOP</b><small>PRODUCTS · CART · CHECKOUT</small></div>
+          <span class="engine-card__label">ECOMMERCE</span>
+        </div>
+        <div class="engine-card engine-card--creative">
+          <div class="engine-creative__preview"><span>F</span><i>▶</i><b>CREATIVE<br>IN MOTION</b></div>
+          <div class="engine-creative__timeline"><span></span><i></i><i></i><i></i><b>00:08 / 00:24</b></div>
+          <span class="engine-card__label">DESIGN & MOTION</span>
+        </div>
+        <div class="engine-connection engine-connection--a"></div>
+        <div class="engine-connection engine-connection--b"></div>
+        <div class="engine-connection engine-connection--c"></div>
+      </div>
+      <div class="flowline-engine__caption"><span><i></i> ONE STUDIO. CONNECTED DIGITAL WORK.</span><b>FLOWLINE STUDIO</b></div>
+    </div>`;
 }
 
 const R = {};

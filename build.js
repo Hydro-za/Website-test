@@ -103,6 +103,26 @@ const head = (eyebrow, heading, intro, level = 2) =>
 const reveal = ' data-reveal';
 
 /* ------------------------------ sections ------------------------------ */
+function flowlineArtwork(image) {
+  const src = image?.src || "";
+  const kind = src.includes("illustration-website") ? "website" :
+    src.includes("illustration-systems") ? "systems" :
+    src.includes("illustration-store") ? "store" :
+    src.includes("illustration-brand-system") ? "brand" :
+    src.includes("illustration-process") ? "process" :
+    src.includes("illustration-motion") ? "motion" : "";
+  if (!kind) return img("", image);
+  const content = {
+    website: `<div class="art-browser"><header><i></i><i></i><i></i><b>FLOWLINE / DIGITAL</b></header><div class="art-web"><nav><b>STUDIO<span>.</span></b><small>WORK　 SERVICES　 ABOUT</small><em>LET'S TALK ↗</em></nav><section><small>DESIGNED FOR WHAT'S NEXT</small><strong>Make your<br><i>next move.</i></strong><p>Digital experiences built around your business.</p><button>EXPLORE THE WORK ↗</button><div class="art-web__visual"><i></i><b></b></div></section><footer>STRATEGY　 /　 DESIGN　 /　 DEVELOPMENT</footer></div></div><div class="art-phone"><div><b>STUDIO.</b><i></i><strong>Make your<br>next move.</strong><span></span><span></span><em>EXPLORE ↗</em></div></div><div class="art-float art-float--one"><small>RESPONSIVE DESIGN</small><b>01 / 03</b><i></i></div>`,
+    systems: `<div class="art-monitor"><div class="art-monitor__screen"><header><b>FLOW / OPS</b><small>WORKSPACE　　◉</small></header><aside>OVERVIEW<br><br>▦ Jobs<br><br>▤ Customers<br><br>▧ Inventory<br><br>▥ Reports</aside><section><small>MONDAY / OVERVIEW</small><h3>Good morning.</h3><div class="art-stats"><b>24<small>ACTIVE JOBS</small></b><b>08<small>AWAITING</small></b><b>86<small>COMPLETED</small></b></div><div class="art-chart"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="art-rows"><i></i><i></i><i></i></div></section></div></div><div class="art-float art-float--one"><small>LIVE ACTIVITY</small><b>+12.8%</b><i></i></div><div class="art-float art-float--two"><small>JOB COMPLETED</small><b>✓　#1048</b></div>`,
+    store: `<div class="art-browser art-browser--store"><header><i></i><i></i><i></i><b>FORM & FIELD　 /　 ONLINE STORE</b></header><div class="art-shop"><nav><b>FORM & FIELD</b><small>SHOP　 NEW IN　 OUR STORY</small><em>⌕　♡　 BAG (2)</em></nav><section><small>OBJECTS FOR EVERYDAY LIVING</small><h3>Good things,<br><i>made to stay.</i></h3><p>Considered essentials for slower, better living.</p><div class="art-products"><b><i></i><small>ARC VASE</small></b><b><i></i><small>STUDIO TOTE</small></b><b><i></i><small>TABLE LAMP</small></b></div></section></div></div><div class="art-float art-float--one"><small>SHOPPING BAG</small><b>02 ITEMS　 ↗</b></div><div class="art-phone"><div><b>FORM & FIELD</b><i></i><strong>New arrivals</strong><span></span><span></span><em>VIEW COLLECTION</em></div></div>`,
+    brand: `<div class="art-brandboard"><header><b>BRAND SYSTEM / 01</b><small>IDENTITY GUIDELINES</small></header><div class="art-brandboard__hero"><strong>F<span>.</span></strong><b>FLOWLINE<br>STUDIO</b><i></i></div><div class="art-palette"><i></i><i></i><i></i><i></i><i></i></div><div class="art-type"><strong>Aa</strong><span>TYPOGRAPHY<br><b>Modern / Confident / Clear</b></span></div><footer>MARK　 /　 COLOUR　 /　 TYPE　 /　 DIGITAL</footer></div><div class="art-float art-float--one"><small>VISUAL IDENTITY</small><b>01 — 05</b></div><div class="art-brandcard"><b>F.</b><span>FLOWLINE STUDIO</span><small>DESIGN SYSTEM</small></div>`,
+    process: `<div class="art-processboard"><header><b>PROJECT ROADMAP</b><small>FROM BRIEF TO LAUNCH</small></header><div class="art-steps"><section><i>01</i><b>DISCOVER</b><small>Strategy & goals</small></section><section><i>02</i><b>DESIGN</b><small>Concept & direction</small></section><section><i>03</i><b>BUILD</b><small>Development</small></section><section><i>04</i><b>LAUNCH</b><small>Test & deliver</small></section></div><div class="art-progress"><span></span></div><footer>PROJECT STATUS　　● ON TRACK</footer></div><div class="art-float art-float--one"><small>PROJECT STATUS</small><b>ON TRACK　✓</b></div><div class="art-float art-float--two"><small>NEXT MILESTONE</small><b>DESIGN REVIEW</b></div>`,
+    motion: `<div class="art-edit"><header><b>FLOWLINE / MOTION</b><small>PREVIEW　　◉</small></header><div class="art-edit__preview"><span>F</span><b>CREATIVE<br>IN MOTION</b><i>▶</i></div><div class="art-edit__controls"><i></i><i></i><i></i><i></i></div><div class="art-timeline"><small>00:08　/　00:24</small><div><i></i><b></b><em></em></div><div><i></i><b></b></div><div><i></i><b></b><em></em></div></div></div><div class="art-camera"><i></i><b></b></div><div class="art-float art-float--one"><small>VIDEO EXPORT</small><b>4K　↗</b></div>`
+  }[kind];
+  return `<div class="flowline-art flowline-art--${kind}" role="img" aria-label="${attr(image.alt || kind + " 3D scene")}" data-flowline-art><div class="art-glow"></div><div class="art-orbit"></div><div class="art-scene">${content}</div><div class="art-caption"><span><i></i> ${kind.toUpperCase()} / FLOWLINE STUDIO</span><b>DESIGN · BUILD · GROW</b></div></div>`;
+}
+
 function flowlineEngineMarkup() {
   return `
     <div class="flowline-engine" data-flowline-engine role="img" aria-label="A connected 3D composition representing Flowline Studio website design, ecommerce, business systems and creative production">
@@ -159,7 +179,7 @@ R.hero = (s, from) => `
       ${s.highlights?.length ? `<ul class="ticks">${s.highlights.map((h) => `<li>${icon("check", "icon icon--sm")}${esc(h)}</li>`).join("")}</ul>` : ""}
     </div>
     <div class="hero__media">
-      ${s.visual === "flowline-engine" ? flowlineEngineMarkup() : img(from, s.image, { eager: true, sizes: "(min-width: 900px) 46vw, 100vw" })}
+      ${s.visual === "flowline-engine" ? flowlineEngineMarkup() : flowlineArtwork(s.image)}
       ${s.visual !== "flowline-engine" && s.chips?.length ? `<ul class="hero__chips" aria-hidden="true">${s.chips.slice(0, 3).map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
     </div>
   </div>
@@ -232,7 +252,7 @@ R.pageHeader = (s, from) => `
 R.intro = (s, from) => `
 <section class="section">
   <div class="container split">
-    <div class="split__media"${reveal}>${img(from, s.image)}</div>
+    <div class="split__media"${reveal}>${flowlineArtwork(s.image)}</div>
     <div class="split__copy"${reveal}>
       ${s.eyebrow ? `<p class="eyebrow">${esc(s.eyebrow)}</p>` : ""}
       <h2>${esc(s.heading)}</h2>
@@ -289,7 +309,7 @@ R.catalogueDetail = (s, from) => `
             : "";
           return `
       <article class="detail${i % 2 ? " detail--flip" : ""}" id="${attr(it.id)}"${reveal}>
-        <div class="detail__media">${img(from, it.image)}</div>
+        <div class="detail__media">${flowlineArtwork(it.image)}</div>
         <div class="detail__copy">
           <p class="eyebrow">${esc(C.catalogue.itemLabel)}${icon(it.icon, "icon icon--sm")}</p>
           <h2>${esc(it.name)}</h2>

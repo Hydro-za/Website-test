@@ -1438,7 +1438,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c
 
 /* Distinct service art direction: each scene uses its own silhouette and motion language. */
 .flowline-art--systems{background:radial-gradient(ellipse at 72% 45%,#d9e9ff 0,#edf4fc 42%,#dce7f5 100%)}
-.flowline-art--store{background:linear-gradient(145deg,#f2e9dd,#e8d8c6 55%,#d5c1aa)}
+.flowline-art--store{background:radial-gradient(ellipse at 50% 38%,#fff 0,#f3f7fd 54%,#e5edf8 100%)}
 .flowline-art--brand{background:linear-gradient(135deg,#e9edf2,#f9fafc 52%,#dce4ee)}
 .flowline-art--process{background:radial-gradient(ellipse at 50% 48%,#fff 0,#eef4fb 68%,#e3ebf5)}
 .flowline-art--motion{background:linear-gradient(145deg,#0d1727,#172b46 55%,#263d5c)}

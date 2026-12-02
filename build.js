@@ -103,6 +103,49 @@ const head = (eyebrow, heading, intro, level = 2) =>
 const reveal = ' data-reveal';
 
 /* ------------------------------ sections ------------------------------ */
+function flowlineEngineMarkup() {
+  return `
+    <div class="flowline-engine" data-flowline-engine role="img" aria-label="A connected 3D composition representing Flowline Studio website design, ecommerce, business systems and creative production">
+      <div class="flowline-engine__halo"></div>
+      <div class="flowline-engine__orbit flowline-engine__orbit--one"></div>
+      <div class="flowline-engine__orbit flowline-engine__orbit--two"></div>
+      <div class="flowline-engine__scene">
+        <div class="engine-device engine-device--laptop">
+          <div class="engine-laptop__screen">
+            <div class="engine-site">
+              <div class="engine-site__nav"><b><i></i> FLOWLINE</b><span>DESIGN · BUILD · GROW</span><em>↗</em></div>
+              <div class="engine-site__body"><small>DIGITAL EXPERIENCES</small><strong>Make your<br><i>next move.</i></strong><span></span><span></span><span></span></div>
+              <div class="engine-site__footer"><b>01 / STRATEGY</b><b>02 / DESIGN</b><b>03 / DELIVERY</b></div>
+            </div>
+          </div>
+          <div class="engine-laptop__base"><div class="engine-laptop__keys"></div><div class="engine-laptop__trackpad"></div></div>
+        </div>
+        <div class="engine-card engine-card--systems">
+          <div class="engine-card__top"><span class="engine-dot"></span><b>FLOW / OPS</b><small>BUSINESS SYSTEMS</small></div>
+          <div class="engine-system__heading"><span>Overview</span><b>↗</b></div>
+          <div class="engine-system__stats"><div><small>ACTIVE JOBS</small><b>24</b></div><div><small>COMPLETED</small><b>86</b></div></div>
+          <div class="engine-system__rows"><i></i><i></i><i></i></div>
+          <span class="engine-card__label">CUSTOM SYSTEMS</span>
+        </div>
+        <div class="engine-card engine-card--store">
+          <div class="engine-store__top"><b>YOUR STORE</b><span>⌕　♡　bag</span></div>
+          <div class="engine-store__product"><div class="engine-product-shape"></div><div class="engine-product-shape engine-product-shape--two"></div></div>
+          <div class="engine-store__caption"><b>ONLINE SHOP</b><small>PRODUCTS · CART · CHECKOUT</small></div>
+          <span class="engine-card__label">ECOMMERCE</span>
+        </div>
+        <div class="engine-card engine-card--creative">
+          <div class="engine-creative__preview"><span>F</span><i>▶</i><b>CREATIVE<br>IN MOTION</b></div>
+          <div class="engine-creative__timeline"><span></span><i></i><i></i><i></i><b>00:08 / 00:24</b></div>
+          <span class="engine-card__label">DESIGN & MOTION</span>
+        </div>
+        <div class="engine-connection engine-connection--a"></div>
+        <div class="engine-connection engine-connection--b"></div>
+        <div class="engine-connection engine-connection--c"></div>
+      </div>
+      <div class="flowline-engine__caption"><span><i></i> ONE STUDIO. CONNECTED DIGITAL WORK.</span><b>FLOWLINE STUDIO</b></div>
+    </div>`;
+}
+
 const R = {};
 
 R.hero = (s, from) => `
@@ -116,8 +159,8 @@ R.hero = (s, from) => `
       ${s.highlights?.length ? `<ul class="ticks">${s.highlights.map((h) => `<li>${icon("check", "icon icon--sm")}${esc(h)}</li>`).join("")}</ul>` : ""}
     </div>
     <div class="hero__media">
-      ${img(from, s.image, { eager: true, sizes: "(min-width: 900px) 46vw, 100vw" })}
-      ${s.chips?.length ? `<ul class="hero__chips" aria-hidden="true">${s.chips.slice(0, 3).map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
+      ${s.visual === "flowline-engine" ? flowlineEngineMarkup() : img(from, s.image, { eager: true, sizes: "(min-width: 900px) 46vw, 100vw" })}
+      ${s.visual !== "flowline-engine" && s.chips?.length ? `<ul class="hero__chips" aria-hidden="true">${s.chips.slice(0, 3).map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
     </div>
   </div>
 </section>`;

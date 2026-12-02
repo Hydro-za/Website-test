@@ -65,8 +65,18 @@
     });
   }
 
-  /* ---------- Scroll reveal ---------- */
-  document.querySelectorAll("main img").forEach(function (img) { img.setAttribute("data-reveal", ""); });
+  /* ---------- Scroll reveal for every site visual ---------- */
+  var visualSelectors = "main .hero__media, main .split__media, main .detail__media, main .portfolio-project__visual, main figure, main picture";
+  document.querySelectorAll(visualSelectors).forEach(function (visual) {
+    if (!visual.hasAttribute("data-reveal")) visual.setAttribute("data-reveal", "");
+    visual.classList.add("visual-reveal");
+  });
+  document.querySelectorAll("main img, main picture").forEach(function (visual) {
+    if (!visual.closest("[data-reveal]")) {
+      visual.setAttribute("data-reveal", "");
+      visual.classList.add("visual-reveal");
+    }
+  });
   var items = document.querySelectorAll("[data-reveal]");
   if (items.length) {
     if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {

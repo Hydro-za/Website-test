@@ -103,7 +103,7 @@ const head = (eyebrow, heading, intro, level = 2) =>
 const reveal = ' data-reveal';
 
 /* ------------------------------ sections ------------------------------ */
-function flowlineArtwork(image) {
+function flowlineArtwork(image, from) {
   const src = image?.src || "";
   const kind = src.includes("illustration-website") ? "website" :
     src.includes("illustration-systems") ? "systems" :
@@ -111,7 +111,7 @@ function flowlineArtwork(image) {
     src.includes("illustration-brand-system") ? "brand" :
     src.includes("illustration-process") ? "process" :
     src.includes("illustration-motion") ? "motion" : "";
-  if (!kind) return img("", image);
+  if (!kind) return img(from, image);
   const content = {
     website: `<div class="art-browser"><header><i></i><i></i><i></i><b>FLOWLINE / DIGITAL</b></header><div class="art-web"><nav><b>STUDIO<span>.</span></b><small>WORK　 SERVICES　 ABOUT</small><em>LET'S TALK ↗</em></nav><section><small>DESIGNED FOR WHAT'S NEXT</small><strong>Make your<br><i>next move.</i></strong><p>Digital experiences built around your business.</p><button>EXPLORE THE WORK ↗</button><div class="art-web__visual"><i></i><b></b></div></section><footer>STRATEGY　 /　 DESIGN　 /　 DEVELOPMENT</footer></div></div><div class="art-phone"><div><b>STUDIO.</b><i></i><strong>Make your<br>next move.</strong><span></span><span></span><em>EXPLORE ↗</em></div></div><div class="art-float art-float--one"><small>RESPONSIVE DESIGN</small><b>01 / 03</b><i></i></div>`,
     systems: `<div class="art-monitor"><div class="art-monitor__screen"><header><b>FLOW / OPS</b><small>WORKSPACE　　◉</small></header><aside>OVERVIEW<br><br>▦ Jobs<br><br>▤ Customers<br><br>▧ Inventory<br><br>▥ Reports</aside><section><small>MONDAY / OVERVIEW</small><h3>Good morning.</h3><div class="art-stats"><b>24<small>ACTIVE JOBS</small></b><b>08<small>AWAITING</small></b><b>86<small>COMPLETED</small></b></div><div class="art-chart"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="art-rows"><i></i><i></i><i></i></div></section></div></div><div class="art-float art-float--one"><small>LIVE ACTIVITY</small><b>+12.8%</b><i></i></div><div class="art-float art-float--two"><small>JOB COMPLETED</small><b>✓　#1048</b></div>`,
@@ -179,7 +179,7 @@ R.hero = (s, from) => `
       ${s.highlights?.length ? `<ul class="ticks">${s.highlights.map((h) => `<li>${icon("check", "icon icon--sm")}${esc(h)}</li>`).join("")}</ul>` : ""}
     </div>
     <div class="hero__media">
-      ${s.visual === "flowline-engine" ? flowlineEngineMarkup() : flowlineArtwork(s.image)}
+      ${s.visual === "flowline-engine" ? flowlineEngineMarkup() : flowlineArtwork(s.image, from)}
       ${s.visual !== "flowline-engine" && s.chips?.length ? `<ul class="hero__chips" aria-hidden="true">${s.chips.slice(0, 3).map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
     </div>
   </div>
@@ -252,7 +252,7 @@ R.pageHeader = (s, from) => `
 R.intro = (s, from) => `
 <section class="section">
   <div class="container split">
-    <div class="split__media"${reveal}>${flowlineArtwork(s.image)}</div>
+    <div class="split__media"${reveal}>${flowlineArtwork(s.image, from)}</div>
     <div class="split__copy"${reveal}>
       ${s.eyebrow ? `<p class="eyebrow">${esc(s.eyebrow)}</p>` : ""}
       <h2>${esc(s.heading)}</h2>
@@ -309,7 +309,7 @@ R.catalogueDetail = (s, from) => `
             : "";
           return `
       <article class="detail${i % 2 ? " detail--flip" : ""}" id="${attr(it.id)}"${reveal}>
-        <div class="detail__media">${flowlineArtwork(it.image)}</div>
+        <div class="detail__media">${flowlineArtwork(it.image, from)}</div>
         <div class="detail__copy">
           <p class="eyebrow">${esc(C.catalogue.itemLabel)}${icon(it.icon, "icon icon--sm")}</p>
           <h2>${esc(it.name)}</h2>

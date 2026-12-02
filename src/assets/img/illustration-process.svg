@@ -1,43 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 620" role="img" aria-label="PROJECT PROCESS premium layered 3D digital mockup">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 620" role="img" aria-label="PROJECT PROCESS premium layered digital workspace">
 <defs>
- <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#fbfdff"/><stop offset="1" stop-color="#e9f1fc"/></linearGradient>
- <linearGradient id="screen" x2="1" y2="1"><stop stop-color="#233b5c"/><stop offset="1" stop-color="#0c1b30"/></linearGradient>
- <linearGradient id="blue" x2="1" y2="1"><stop stop-color="#83b4f1"/><stop offset="1" stop-color="#2866bd"/></linearGradient>
- <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".96"/><stop offset="1" stop-color="#f7faff" stop-opacity=".88"/></linearGradient>
- <filter id="shadow" x="-40%" y="-40%" width="180%" height="190%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dy="13"/><feComponentTransfer><feFuncA type="linear" slope=".18"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
- <filter id="small" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="4"/><feOffset dy="6"/><feComponentTransfer><feFuncA type="linear" slope=".14"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
- <style>@keyframes floatA{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}@keyframes floatB{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}.main{animation:floatA 7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.cardA{animation:floatB 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.cardB{animation:floatA 8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}</style>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#fbfdff"/><stop offset=".55" stop-color="#f2f6fd"/><stop offset="1" stop-color="#e4edf9"/></linearGradient>
+ <linearGradient id="screen" x2="1" y2="1"><stop stop-color="#263e5e"/><stop offset="1" stop-color="#0b1a2e"/></linearGradient>
+ <linearGradient id="blue" x2="1" y2="1"><stop stop-color="#9ac2f2"/><stop offset="1" stop-color="#316fca"/></linearGradient>
+ <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".99"/><stop offset="1" stop-color="#f6f9ff" stop-opacity=".94"/></linearGradient>
+ <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#f7f9fc"/><stop offset=".45" stop-color="#b8c5d5"/><stop offset="1" stop-color="#7e91aa"/></linearGradient>
+ <filter id="depth" x="-50%" y="-50%" width="200%" height="210%"><feGaussianBlur in="SourceAlpha" stdDeviation="13"/><feOffset dy="18"/><feComponentTransfer><feFuncA type="linear" slope=".22"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="cardShadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceAlpha" stdDeviation="6"/><feOffset dy="9"/><feComponentTransfer><feFuncA type="linear" slope=".17"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <style>
+ @keyframes floatMain{0%,100%{transform:translate3d(0,0,0) rotate(-1deg)}50%{transform:translate3d(0,-8px,0) rotate(0deg)}}
+ @keyframes floatLeft{0%,100%{transform:translate3d(0,0,0) rotate(-7deg)}50%{transform:translate3d(-3px,-17px,0) rotate(-5deg)}}
+ @keyframes floatRight{0%,100%{transform:translate3d(0,0,0) rotate(6deg)}50%{transform:translate3d(3px,-14px,0) rotate(8deg)}}
+ @keyframes floatBottom{0%,100%{transform:translate3d(0,0,0) rotate(-3deg)}50%{transform:translate3d(0,-12px,0) rotate(-1deg)}}
+ .main{animation:floatMain 7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+ .leftCard{animation:floatLeft 6.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+ .rightCard{animation:floatRight 7.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+ .bottomCard{animation:floatBottom 6.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+ @media(prefers-reduced-motion:reduce){.main,.leftCard,.rightCard,.bottomCard{animation-duration:18s}}
+ </style>
 </defs>
 <rect width="800" height="620" rx="34" fill="url(#bg)"/>
-<circle cx="400" cy="300" r="246" fill="#dceafd" opacity=".45"/><circle cx="400" cy="300" r="210" fill="none" stroke="#bcd2ef" stroke-width="2"/><circle cx="400" cy="300" r="174" fill="none" stroke="#d1e0f4" stroke-width="1.5" stroke-dasharray="4 11"/>
-<g class="main" filter="url(#shadow)">
- <path d="M175 145Q400 100 625 145" fill="none" stroke="#c1d6f1" stroke-width="3"/>
- <rect x="185" y="145" width="430" height="292" rx="19" fill="url(#screen)" stroke="#152942" stroke-width="8"/>
- <rect x="202" y="162" width="396" height="258" rx="10" fill="#f7faff"/>
- <rect x="202" y="162" width="396" height="34" rx="10" fill="#fff"/><circle cx="222" cy="179" r="4" fill="#8da8c9"/><circle cx="237" cy="179" r="4" fill="#8da8c9"/><circle cx="252" cy="179" r="4" fill="#8da8c9"/>
- <rect x="240" y="180" width="320" height="220" rx="18" fill="#fff"/><path d="M280 275H520" stroke="#c7d8ee" stroke-width="7" stroke-linecap="round" stroke-dasharray="7 12"/><circle cx="300" cy="275" r="34" fill="#eaf1fc" stroke="#3978d5" stroke-width="4"/><circle cx="400" cy="275" r="34" fill="#eaf1fc" stroke="#3978d5" stroke-width="4"/><circle cx="500" cy="275" r="34" fill="#eaf1fc" stroke="#3978d5" stroke-width="4"/><path d="M287 275l9 9 17-20M387 275l9 9 17-20M487 275l9 9 17-20" fill="none" stroke="#3475d4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="267" y="334" width="66" height="9" rx="4" fill="#dce5f1"/><rect x="367" y="334" width="66" height="9" rx="4" fill="#dce5f1"/><rect x="467" y="334" width="66" height="9" rx="4" fill="#dce5f1"/>
- <path d="M160 442H640L600 466H200Z" fill="#9eafc3"/><path d="M160 442H640L625 452H175Z" fill="#e7edf5"/><path d="M350 444H450L440 451H360Z" fill="#aab8ca"/>
+<circle cx="400" cy="300" r="245" fill="#e2edfb" opacity=".52"/><circle cx="400" cy="300" r="220" fill="none" stroke="#c8daf1" stroke-width="2"/><circle cx="400" cy="300" r="184" fill="none" stroke="#d7e4f4" stroke-width="2" stroke-dasharray="3 13"/>
+<g class="main" filter="url(#depth)">
+ <path d="M170 148Q400 92 630 148" fill="none" stroke="#c4d8f1" stroke-width="3"/>
+ <rect x="180" y="132" width="440" height="300" rx="20" fill="url(#screen)" stroke="#172b45" stroke-width="8"/>
+ <rect x="196" y="148" width="408" height="268" rx="10" fill="#fff"/>
+ <rect x="196" y="148" width="408" height="35" rx="10" fill="#f8faff"/>
+ <circle cx="216" cy="165" r="4" fill="#8da8c9"/><circle cx="231" cy="165" r="4" fill="#c4d4e5"/><circle cx="246" cy="165" r="4" fill="#dbe6f2"/>
+ <text x="268" y="170" font-family="Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#536a88">PROJECT PROCESS</text>
+ <g><rect x="255" y="205" width="290" height="36" rx="8" fill="#f1f5fb"/><rect x="270" y="218" width="110" height="9" rx="4" fill="#a9bdd8"/><path d="M300 305H500" stroke="#c5d6ec" stroke-width="7" stroke-linecap="round" stroke-dasharray="6 10"/><g><circle cx="310" cy="305" r="33" fill="#eaf2fc" stroke="#3979d8" stroke-width="3"/><circle cx="400" cy="305" r="33" fill="#eaf2fc" stroke="#3979d8" stroke-width="3"/><circle cx="490" cy="305" r="33" fill="#eaf2fc" stroke="#3979d8" stroke-width="3"/><path d="M296 305l10 10 19-22M386 305l10 10 19-22M476 305l10 10 19-22" fill="none" stroke="#3979d8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="270" y="355" width="80" height="8" rx="4" fill="#d6e2f1"/><rect x="360" y="355" width="80" height="8" rx="4" fill="#d6e2f1"/><rect x="450" y="355" width="80" height="8" rx="4" fill="#d6e2f1"/><rect x="255" y="389" width="290" height="10" rx="5" fill="#e2eaf4"/></g>
+ <path d="M145 440H655L614 466H186Z" fill="url(#metal)" stroke="#8294aa" stroke-width="2"/>
+ <path d="M145 440H655L643 449H157Z" fill="#f9fbff"/>
+ <path d="M345 442H455L443 450H357Z" fill="#a6b5c8"/>
+ <path d="M190 466H610" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
 </g>
-<g class="cardA" filter="url(#small)" transform="rotate(-7 150 260)">
- <rect x="45" y="205" width="190" height="150" rx="18" fill="url(#glass)" stroke="#d7e2f1" stroke-width="2"/>
- <circle cx="70" cy="233" r="8" fill="#3676d8"/><text x="88" y="237" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#1e3553">01 STRATEGY</text>
- <rect x="65" y="260" width="148" height="62" rx="10" fill="#edf3fc"/><rect x="78" y="274" width="75" height="8" rx="4" fill="#9db7d9"/><rect x="78" y="290" width="116" height="7" rx="3" fill="#d1deef"/><rect x="78" y="304" width="88" height="7" rx="3" fill="#d1deef"/>
- <rect x="65" y="333" width="74" height="7" rx="3" fill="#3676d8"/>
+<g class="leftCard" filter="url(#cardShadow)">
+ <rect x="35" y="205" width="206" height="156" rx="19" fill="url(#glass)" stroke="#d4e0ef" stroke-width="2"/>
+ <circle cx="60" cy="232" r="9" fill="#3979d8"/><circle cx="60" cy="232" r="4" fill="#dceaff"/>
+ <text x="78" y="236" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#1b3555">STRATEGY & PLANNING</text>
+ <rect x="55" y="255" width="166" height="72" rx="10" fill="#edf3fb"/>
+ <rect x="69" y="270" width="75" height="8" rx="4" fill="#9fb6d5"/><rect x="69" y="286" width="135" height="7" rx="3" fill="#d1deee"/><rect x="69" y="301" width="110" height="7" rx="3" fill="#d1deee"/>
+ <rect x="55" y="338" width="74" height="7" rx="3" fill="#3979d8"/><rect x="136" y="338" width="45" height="7" rx="3" fill="#c6d6e9"/>
 </g>
-<g class="cardB" filter="url(#small)" transform="rotate(7 650 260)">
- <rect x="565" y="205" width="190" height="150" rx="18" fill="url(#glass)" stroke="#d7e2f1" stroke-width="2"/>
- <text x="585" y="235" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#1e3553">03 DELIVERY</text>
- <rect x="585" y="250" width="150" height="72" rx="12" fill="#e8f0fb"/>
- <rect x="600" y="266" width="54" height="42" rx="8" fill="url(#blue)"/><rect x="663" y="266" width="54" height="42" rx="8" fill="#c4d8f0"/>
- <rect x="585" y="332" width="96" height="8" rx="4" fill="#b8cbe3"/><circle cx="718" cy="336" r="8" fill="#3676d8"/>
+<g class="rightCard" filter="url(#cardShadow)">
+ <rect x="558" y="190" width="205" height="158" rx="19" fill="url(#glass)" stroke="#d4e0ef" stroke-width="2"/>
+ <text x="579" y="220" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#1b3555">PROJECT TIMELINE</text>
+ <rect x="578" y="237" width="165" height="80" rx="12" fill="#e7effa"/>
+ <rect x="592" y="250" width="66" height="52" rx="9" fill="url(#blue)"/><rect x="667" y="250" width="62" height="52" rx="9" fill="#c8d9ef"/>
+ <rect x="578" y="329" width="92" height="7" rx="3" fill="#b8cbe3"/><circle cx="723" cy="333" r="7" fill="#3979d8"/>
 </g>
-<g class="cardA" filter="url(#small)" transform="rotate(-4 650 465)">
- <rect x="535" y="410" width="210" height="120" rx="18" fill="url(#glass)" stroke="#d7e2f1" stroke-width="2"/>
- <rect x="553" y="428" width="174" height="70" rx="11" fill="url(#blue)"/>
- <circle cx="640" cy="463" r="19" fill="#fff" fill-opacity=".9"/><path d="M636 452l15 11-15 11z" fill="#2866bd"/>
- <text x="553" y="516" font-family="Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="1.1" fill="#41648d">CLEAR PROJECT FLOW</text>
+<g class="bottomCard" filter="url(#cardShadow)">
+ <rect x="505" y="408" width="238" height="128" rx="19" fill="url(#glass)" stroke="#d4e0ef" stroke-width="2"/>
+ <rect x="523" y="426" width="202" height="73" rx="12" fill="url(#blue)"/>
+ <circle cx="624" cy="462" r="22" fill="#fff" fill-opacity=".95"/><path d="M619 450l18 12-18 12z" fill="#316fca"/>
+ <text x="524" y="518" font-family="Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="1.2" fill="#547196">FROM IDEA TO LAUNCH</text>
 </g>
-<g fill="#3676d8"><circle cx="94" cy="500" r="7"/><circle cx="710" cy="120" r="5"/><circle cx="682" cy="550" r="4"/></g>
-<text x="120" y="505" font-family="Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1.5" fill="#617895">ONE STUDIO. CONNECTED DIGITAL WORK.</text>
-<text x="570" y="570" font-family="Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1.4" fill="#617895">FLOWLINE STUDIO</text>
+<g fill="#3979d8"><circle cx="80" cy="510" r="7"/><circle cx="708" cy="112" r="5"/><circle cx="683" cy="566" r="4"/></g>
+<text x="104" y="514" font-family="Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1.6" fill="#71849e">ONE STUDIO. CONNECTED DIGITAL WORK.</text>
+<text x="565" y="574" font-family="Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1.4" fill="#71849e">FLOWLINE STUDIO</text>
 </svg>

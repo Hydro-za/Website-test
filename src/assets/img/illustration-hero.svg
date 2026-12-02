@@ -3,7 +3,7 @@
 <g clip-path="url(#f)">
 <rect width="800" height="600" fill="#eef3f8"/>
 <circle cx="690" cy="80" r="110" fill="#dce8f4"/><circle cx="90" cy="540" r="90" fill="#dce8f4"/>
-<g stroke="#172b45" stroke-width="3">
+<g stroke="#172b45" stroke-width="3"><animateTransform class="flowlineFloatMotion" attributeName="transform" additive="sum" type="translate" values="0 0;0 -9;0 0" dur="6.5s" repeatCount="indefinite"/>
 <rect x="70" y="64" width="500" height="380" rx="20" fill="#fff"/>
 <path d="M70 120h500" stroke="#dbe6f2"/>
 <circle cx="102" cy="92" r="7" fill="#8caed0" stroke="none"/><circle cx="126" cy="92" r="7" fill="#c4d4e5" stroke="none"/><circle cx="150" cy="92" r="7" fill="#dbe6f2" stroke="none"/>

@@ -125,13 +125,12 @@
     "@keyframes flowlineVisualShine{0%,100%{opacity:0;transform:translateX(-110%)}35%,65%{opacity:.22}100%{transform:translateX(110%)}}",
     "main .hero__media,main .split__media,main .detail__media,main .portfolio-project__visual{position:relative;isolation:isolate}",
     "main .split__media::before,main .detail__media::before{content:'';position:absolute;inset:12% 8%;z-index:-1;border-radius:32px;background:radial-gradient(ellipse,rgba(65,132,211,.2),rgba(65,132,211,0) 68%);filter:blur(18px);animation:flowlineVisualGlow 7s ease-in-out infinite}",
-    "main .split__media img,main .detail__media img,main .hero__media img{position:relative;transform-origin:50% 55%;filter:drop-shadow(0 22px 22px rgba(20,45,78,.16));animation:flowlineVisualFloat 7s ease-in-out infinite;will-change:transform}",
+    "main .hero__media,main .split__media,main .detail__media,main figure:not(.portfolio-project__visual),main picture{transform-origin:50% 55%;animation:flowlineVisualFloat 7s ease-in-out infinite;will-change:transform}",
+    "main .hero__media img,main .split__media img,main .detail__media img,main figure img,main picture img{display:block;filter:none!important;transform:none!important;animation:none!important;image-rendering:auto}",
     "main .portfolio-project__visual>.mock-browser,main .portfolio-project__visual>.mock-app{transform-origin:50% 55%;filter:drop-shadow(0 24px 28px rgba(20,45,78,.15));animation:flowlineVisualFloat 8s ease-in-out infinite;will-change:transform}",
-    "/* Keep SVG artwork crisp: preserve vector rendering instead of animating a rasterized image layer. */",
-    "main .split__media img,main .detail__media img,main .hero__media img{animation:none!important;transform:none!important;will-change:auto;filter:none}",
     "main .portfolio-project__visual>.mock-browser::after,main .portfolio-project__visual>.mock-app::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.34) 48%,transparent 64%);animation:flowlineVisualShine 8s ease-in-out infinite}",
     "@media(hover:hover) and (pointer:fine){main .split__media img:hover,main .detail__media img:hover,main .hero__media img:hover{transform:translateY(-7px) scale(1.025)}}",
-    "@media(prefers-reduced-motion:reduce){main .split__media::before,main .detail__media::before,main .split__media img,main .detail__media img,main .hero__media img,main .portfolio-project__visual>.mock-browser,main .portfolio-project__visual>.mock-app,main .portfolio-project__visual>.mock-browser::after,main .portfolio-project__visual>.mock-app::after{animation:none!important;transform:none!important;will-change:auto}}"
+    "@media(prefers-reduced-motion:reduce){main .hero__media,main .split__media,main .detail__media,main figure,main picture,main .split__media::before,main .detail__media::before,main .portfolio-project__visual>.mock-browser,main .portfolio-project__visual>.mock-app,main .portfolio-project__visual>.mock-browser::after,main .portfolio-project__visual>.mock-app::after{animation:none!important;transform:none!important;will-change:auto}}"
   ].join("");
   document.head.appendChild(motionStyle);
   document.querySelectorAll("main .hero__media,main .split__media,main .detail__media,main .portfolio-project__visual").forEach(function(el){

@@ -269,7 +269,7 @@ R.story = (s, from) => `
       <h2>${esc(s.heading)}</h2>
       ${(s.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join("")}
     </div>
-    <div class="split__media"${reveal}>${img(from, s.image)}</div>
+    <div class="split__media"${reveal}>${flowlineArtwork(s.image, from)}</div>
   </div>
 </section>`;
 

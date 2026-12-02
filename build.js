@@ -104,46 +104,15 @@ const reveal = ' data-reveal';
 
 /* ------------------------------ sections ------------------------------ */
 function flowlineEngineMarkup() {
-  return `
-    <div class="flowline-engine" data-flowline-engine role="img" aria-label="A connected 3D composition representing Flowline Studio website design, ecommerce, business systems and creative production">
-      <div class="flowline-engine__halo"></div>
-      <div class="flowline-engine__orbit flowline-engine__orbit--one"></div>
-      <div class="flowline-engine__orbit flowline-engine__orbit--two"></div>
-      <div class="flowline-engine__scene">
-        <div class="engine-device engine-device--laptop">
-          <div class="engine-laptop__screen">
-            <div class="engine-site">
-              <div class="engine-site__nav"><b><i></i> FLOWLINE</b><span>DESIGN · BUILD · GROW</span><em>↗</em></div>
-              <div class="engine-site__body"><small>DIGITAL EXPERIENCES</small><strong>Make your<br><i>next move.</i></strong><span></span><span></span><span></span></div>
-              <div class="engine-site__footer"><b>01 / STRATEGY</b><b>02 / DESIGN</b><b>03 / DELIVERY</b></div>
-            </div>
-          </div>
-          <div class="engine-laptop__base"><div class="engine-laptop__keys"></div><div class="engine-laptop__trackpad"></div></div>
-        </div>
-        <div class="engine-card engine-card--systems">
-          <div class="engine-card__top"><span class="engine-dot"></span><b>FLOW / OPS</b><small>BUSINESS SYSTEMS</small></div>
-          <div class="engine-system__heading"><span>Overview</span><b>↗</b></div>
-          <div class="engine-system__stats"><div><small>ACTIVE JOBS</small><b>24</b></div><div><small>COMPLETED</small><b>86</b></div></div>
-          <div class="engine-system__rows"><i></i><i></i><i></i></div>
-          <span class="engine-card__label">CUSTOM SYSTEMS</span>
-        </div>
-        <div class="engine-card engine-card--store">
-          <div class="engine-store__top"><b>YOUR STORE</b><span>⌕　♡　bag</span></div>
-          <div class="engine-store__product"><div class="engine-product-shape"></div><div class="engine-product-shape engine-product-shape--two"></div></div>
-          <div class="engine-store__caption"><b>ONLINE SHOP</b><small>PRODUCTS · CART · CHECKOUT</small></div>
-          <span class="engine-card__label">ECOMMERCE</span>
-        </div>
-        <div class="engine-card engine-card--creative">
-          <div class="engine-creative__preview"><span>F</span><i>▶</i><b>CREATIVE<br>IN MOTION</b></div>
-          <div class="engine-creative__timeline"><span></span><i></i><i></i><i></i><b>00:08 / 00:24</b></div>
-          <span class="engine-card__label">DESIGN & MOTION</span>
-        </div>
-        <div class="engine-connection engine-connection--a"></div>
-        <div class="engine-connection engine-connection--b"></div>
-        <div class="engine-connection engine-connection--c"></div>
-      </div>
-      <div class="flowline-engine__caption"><span><i></i> ONE STUDIO. CONNECTED DIGITAL WORK.</span><b>FLOWLINE STUDIO</b></div>
-    </div>`;
+  return '<div class="flowline-studio-scene" data-flowline-engine role="img" aria-label="A detailed 3D creative studio workspace representing website design, ecommerce, business systems and creative production">' +
+    '<div class="studio-glow"></div><div class="studio-platform"><i></i></div>' +
+    '<div class="studio-monitor"><div class="studio-screen"><div class="studio-web"><header><b><i></i> FLOWLINE</b><span>DESIGN / BUILD / GROW</span></header><small>DIGITAL EXPERIENCES</small><strong>Make your<br><em>next move.</em></strong><div class="studio-web__art"></div><footer>WEBSITES　•　ECOMMERCE　•　SYSTEMS</footer></div></div><div class="studio-monitor__stem"></div></div>' +
+    '<div class="studio-edit"><div class="studio-edit__screen"><div class="studio-edit__image">▶</div><div class="studio-edit__timeline"><i></i><i></i><i></i></div></div><div class="studio-edit__stem"></div></div>' +
+    '<div class="studio-laptop"><div class="studio-laptop__screen"><div class="studio-shop"><b>YOUR ONLINE STORE</b><div><i></i><i></i><i></i></div><span>PRODUCTS　　CART　　CHECKOUT</span></div></div><div class="studio-laptop__base"></div></div>' +
+    '<div class="studio-tablet"><div class="studio-tablet__screen"><b>FLOW / OPS</b><small>BUSINESS OVERVIEW</small><strong>24　86</strong><div class="studio-chart"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>' +
+    '<div class="studio-phone"><i></i><b></b><span></span></div><div class="studio-headphones"><i></i><b></b></div><div class="studio-camera"><i></i><b></b></div><div class="studio-plant"><i></i><i></i><b></b></div>' +
+    '<div class="studio-chip studio-chip--web">WEB DESIGN</div><div class="studio-chip studio-chip--systems">BUSINESS SYSTEMS</div><div class="studio-chip studio-chip--creative">CREATIVE PRODUCTION</div>' +
+    '<div class="studio-caption"><span>● &nbsp; A CONNECTED CREATIVE STUDIO</span><b>FLOWLINE STUDIO</b></div></div>';
 }
 
 const R = {};
@@ -765,8 +734,8 @@ function renderPage(key, extra = {}) {
 ${p.seo.keywords?.length ? `<meta name="keywords" content="${attr(p.seo.keywords.join(", "))}">\n` : ""}<meta name="robots" content="${robots}">
 <meta name="theme-color" content="${attr(C.theme.colors.primary)}">
 <link rel="canonical" href="${attr(canonical)}">
-<link rel="icon" href="${attr(prefixFor(key))}favicon.svg" type="image/svg+xml">
-<link rel="alternate icon" href="${attr(prefixFor(key))}assets/img/apple-touch-icon.png" type="image/png">
+<link rel="icon" href="${attr(prefixFor(key))}flowline-favicon.svg?v=2" type="image/svg+xml">
+<link rel="alternate icon" href="${attr(prefixFor(key))}flowline-favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="${attr(prefixFor(key))}assets/img/apple-touch-icon.png">
 <link rel="manifest" href="${attr(prefixFor(key))}site.webmanifest">
 <meta name="apple-mobile-web-app-title" content="${attr(biz.name)}">
@@ -808,7 +777,7 @@ function render404() {
   return `<!doctype html>
 <html lang="${attr(C.site.language)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page not found${esc(C.site.titleSeparator)}${esc(biz.name)}</title><meta name="robots" content="noindex">
-<base href="/"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png"><link rel="manifest" href="site.webmanifest">
+<base href="/"><link rel="icon" href="flowline-favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png"><link rel="manifest" href="site.webmanifest">
 <link rel="stylesheet" href="assets/css/styles.css?v=${ASSET_V}"><style>${themeCss()}</style></head>
 <body class="page-404">${header(from).replace(/href="\.\//g, 'href="/')}
 <main id="main"><section class="page-header"><div class="container"><p class="eyebrow">404</p><h1>That page doesn't exist.</h1><p class="lede">The link may be out of date. Try one of the pages in the menu, or head back to the home page.</p><div class="btn-row"><a class="btn btn--primary" href="/">Back to home</a></div></div></section></main>
@@ -827,7 +796,7 @@ function webManifest() {
     display: "standalone",
     background_color: C.theme.colors.background,
     theme_color: C.theme.colors.primary,
-    icons: [{ src: "/favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }]
+    icons: [{ src: "/flowline-favicon.svg?v=2", sizes: "any", type: "image/svg+xml", purpose: "any" }]
   }, null, 2) + "\n";
 }
 
@@ -855,6 +824,7 @@ for (const key of pageKeys) {
 }
 fs.writeFileSync(path.join(OUT, "404.html"), render404());
 fs.writeFileSync(path.join(OUT, "favicon.svg"), faviconSvg());
+fs.writeFileSync(path.join(OUT, "flowline-favicon.svg"), faviconSvg());
 fs.writeFileSync(path.join(OUT, "site.webmanifest"), webManifest());
 
 const today = new Date().toISOString().slice(0, 10);

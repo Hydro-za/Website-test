@@ -105,7 +105,8 @@ const reveal = ' data-reveal';
 /* ------------------------------ sections ------------------------------ */
 function flowlineArtwork(image, from) {
   const src = image?.src || "";
-  const kind = src.includes("illustration-website") ? "website" :
+  const kind = (image?.alt || "").toLowerCase().includes("creative project workflow") ? "about" :
+    src.includes("illustration-website") ? "website" :
     src.includes("illustration-systems") ? "systems" :
     src.includes("illustration-store") ? "store" :
     src.includes("illustration-brand-system") ? "brand" :
@@ -113,6 +114,7 @@ function flowlineArtwork(image, from) {
     src.includes("illustration-motion") ? "motion" : "";
   if (!kind) return img(from, image);
   const content = {
+    about: `<div class="about-studio"><div class="about-studio__ring"></div><div class="about-studio__disc"><b>F</b><i></i></div><div class="about-studio__type"><small>INDEPENDENT DIGITAL STUDIO</small><strong>Ideas into<br><em>experiences.</em></strong><span>STRATEGY　·　DESIGN　·　DEVELOPMENT</span></div><div class="about-studio__tile about-studio__tile--one"><b>01</b><span>THOUGHTFUL<br>DESIGN</span></div><div class="about-studio__tile about-studio__tile--two"><b>02</b><span>BUILT TO<br>PERFORM</span></div><div class="about-studio__tile about-studio__tile--three"><b>03</b><span>MADE TO<br>STAND OUT</span></div><div class="about-studio__spark">✳</div></div>`,
     website: `<div class="art-browser"><header><i></i><i></i><i></i><b>FLOWLINE / DIGITAL</b></header><div class="art-web"><nav><b>STUDIO<span>.</span></b><small>WORK　 SERVICES　 ABOUT</small><em>LET'S TALK ↗</em></nav><section><small>DESIGNED FOR WHAT'S NEXT</small><strong>Make your<br><i>next move.</i></strong><p>Digital experiences built around your business.</p><button>EXPLORE THE WORK ↗</button><div class="art-web__visual"><i></i><b></b></div></section><footer>STRATEGY　 /　 DESIGN　 /　 DEVELOPMENT</footer></div></div><div class="art-phone"><div><b>STUDIO.</b><i></i><strong>Make your<br>next move.</strong><span></span><span></span><em>EXPLORE ↗</em></div></div><div class="art-float art-float--one"><small>RESPONSIVE DESIGN</small><b>01 / 03</b><i></i></div>`,
     systems: `<div class="sys-console"><header><b>FLOW / OPS</b><span>BUSINESS CONTROL CENTRE</span><i>● LIVE</i></header><div class="sys-console__body"><aside><small>WORKSPACE</small><b>▦　Overview</b><span>▤　Jobs</span><span>▧　Materials</span><span>▥　Reports</span></aside><section><small>YOUR BUSINESS AT A GLANCE</small><strong>Everything<br>in <i>control.</i></strong><div class="sys-metric"><b>24<small>ACTIVE JOBS</small></b><b>86<small>COMPLETED</small></b></div><div class="sys-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></section></div></div><div class="sys-orb"><b>86%</b><small>CAPACITY</small></div><div class="sys-ticket"><small>JUST COMPLETED</small><b>✓　 JOB #1048</b><span>Production updated</span></div>`,
     store: `<div class="shop-stage"><div class="shop-stage__brand">FORM <i>&</i> FIELD <small>OBJECTS FOR EVERYDAY LIVING</small></div><div class="shop-plinth shop-plinth--left"><div class="shop-vase"><i></i></div><small>ARC VASE</small></div><div class="shop-plinth shop-plinth--centre"><div class="shop-lamp"><i></i><b></b></div><small>STUDIO LAMP</small></div><div class="shop-plinth shop-plinth--right"><div class="shop-tote"><i>F&amp;F</i></div><small>EVERYDAY TOTE</small></div><div class="shop-bag">BAG <b>02</b>　↗</div></div><div class="shop-order"><small>NEW ORDER</small><b>R 1,240</b><i>PAYMENT CONFIRMED</i></div>`,

@@ -177,6 +177,7 @@ module.exports = {
       sections: [
         {
           type: "hero",
+          visual: "flowline-engine",
           eyebrow: "Creative digital studio · Durban, South Africa",
           headline: "Make your business impossible to overlook.",
           text: "We create modern business websites, online stores and custom systems that help businesses grow with confidence.",

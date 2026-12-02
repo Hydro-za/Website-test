@@ -90,18 +90,16 @@
   /* ---------- Flowline 3D service engine interaction ---------- */
   var engine = document.querySelector("[data-flowline-engine]");
   if (engine && window.matchMedia && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    var scene = engine.querySelector(".flowline-engine__scene");
+    var scene = engine;
     if (scene && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
       engine.addEventListener("pointermove", function (event) {
         var rect = engine.getBoundingClientRect();
         var x = (event.clientX - rect.left) / rect.width - .5;
         var y = (event.clientY - rect.top) / rect.height - .5;
-        scene.style.setProperty("--engine-tilt-x", (x * 5).toFixed(2) + "deg");
-        scene.style.setProperty("--engine-tilt-y", (-y * 4).toFixed(2) + "deg");
+        scene.style.transform = "rotateX(" + (-y * 2.2).toFixed(2) + "deg) rotateY(" + (x * 3).toFixed(2) + "deg)";
       }, { passive: true });
       engine.addEventListener("pointerleave", function () {
-        scene.style.setProperty("--engine-tilt-x", "0deg");
-        scene.style.setProperty("--engine-tilt-y", "0deg");
+        scene.style.transform = "";
       }, { passive: true });
     }
   }

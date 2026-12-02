@@ -1381,3 +1381,21 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c
 @media(max-width:900px){.flowline-studio-scene{max-width:620px;aspect-ratio:1.05}.studio-monitor{left:23%;width:54%}.studio-laptop{left:2%;width:44%}.studio-tablet{right:3%;width:37%}}
 @media(max-width:560px){.flowline-studio-scene{aspect-ratio:.98;min-height:320px;border-radius:18px}.studio-monitor{left:21%;top:13%;width:58%;height:49%}.studio-edit{right:1%;top:7%;width:29%;height:27%}.studio-laptop{left:1%;bottom:21%;width:48%;height:30%}.studio-tablet{right:2%;bottom:20%;width:39%;height:25%}.studio-phone{left:43%;bottom:16%;width:10%;height:20%}.studio-headphones{left:3%;top:26%;width:13%;height:20%}.studio-camera{right:1%;bottom:16%;width:14%;height:10%}.studio-plant{left:1%;top:9%;width:12%;height:18%}.studio-chip{font-size:5px;padding:4px 6px}.studio-chip--systems{right:1%;top:39%}.studio-caption{font-size:5px;bottom:2%}}
 @media(prefers-reduced-motion:reduce){.flowline-studio-scene *{animation:none!important;transition:none!important}}
+
+
+/* Consistent, lightweight reveal for all content imagery and visual previews */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-ready [data-reveal].visual-reveal {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(.975);
+    transition: opacity .72s cubic-bezier(.2,.7,.2,1), transform .72s cubic-bezier(.2,.7,.2,1);
+    will-change: opacity, transform;
+  }
+  .reveal-ready [data-reveal].visual-reveal.is-visible {
+    opacity: 1;
+    transform: translate3d(0,0,0) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal].visual-reveal { opacity: 1; transform: none; }
+}

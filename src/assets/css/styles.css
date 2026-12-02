@@ -1574,3 +1574,15 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c
 @keyframes about-spark-turn{to{transform:rotate(360deg)}}
 @media(max-width:560px){.about-studio__type{left:3%;bottom:9%;padding:4%}.about-studio__tile{width:26%;padding:2.5%}.about-studio__tile--one{right:1%;top:17%}.about-studio__tile--two{right:0;top:53%}.about-studio__tile--three{left:1%;top:11%}.about-studio__disc{left:29%;width:42%}}
 @media(prefers-reduced-motion:reduce){.about-studio__ring,.about-studio__disc,.about-studio__type,.about-studio__tile,.about-studio__spark{animation:none!important}}
+
+
+/* Consistent Flowline identity stamp across every custom service scene */
+.flowline-art{isolation:isolate}
+.art-brand-stamp{position:absolute;z-index:12;top:16px;right:17px;display:flex;align-items:center;gap:7px;padding:7px 10px 7px 7px;border:1px solid rgba(120,145,174,.2);border-radius:7px;background:rgba(255,255,255,.88);box-shadow:0 7px 20px rgba(22,43,69,.09);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#17263a;pointer-events:none}
+.art-brand-stamp img{display:block;width:25px;height:25px;object-fit:contain}
+.art-brand-stamp span{display:block;font:800 8px/1.1 Arial,sans-serif;letter-spacing:.19em}
+.art-brand-stamp small{display:block;margin-top:3px;font:700 6px/1 Arial,sans-serif;letter-spacing:.34em;color:#6c7c90}
+.flowline-art--motion .art-brand-stamp{background:rgba(16,31,51,.82);border-color:rgba(190,212,239,.2);color:#fff}
+.flowline-art--motion .art-brand-stamp small{color:#b2c7e0}
+.flowline-art--store .art-brand-stamp{background:rgba(255,250,243,.88);color:#46392c}
+@media(max-width:560px){.art-brand-stamp{top:9px;right:9px;gap:5px;padding:5px 7px 5px 5px}.art-brand-stamp img{width:20px;height:20px}.art-brand-stamp span{font-size:7px}.art-brand-stamp small{font-size:5px}}

@@ -785,8 +785,8 @@ function renderPage(key, extra = {}) {
 ${p.seo.keywords?.length ? `<meta name="keywords" content="${attr(p.seo.keywords.join(", "))}">\n` : ""}<meta name="robots" content="${robots}">
 <meta name="theme-color" content="${attr(C.theme.colors.primary)}">
 <link rel="canonical" href="${attr(canonical)}">
-<link rel="icon" href="${attr(prefixFor(key))}flowline-favicon.svg?v=2" type="image/svg+xml">
-<link rel="alternate icon" href="${attr(prefixFor(key))}flowline-favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="${attr(prefixFor(key))}flowline-favicon.svg?v=3" type="image/svg+xml">
+<link rel="alternate icon" href="${attr(prefixFor(key))}flowline-favicon.svg?v=3" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="${attr(prefixFor(key))}assets/img/apple-touch-icon.png">
 <link rel="manifest" href="${attr(prefixFor(key))}site.webmanifest">
 <meta name="apple-mobile-web-app-title" content="${attr(biz.name)}">
@@ -828,7 +828,7 @@ function render404() {
   return `<!doctype html>
 <html lang="${attr(C.site.language)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page not found${esc(C.site.titleSeparator)}${esc(biz.name)}</title><meta name="robots" content="noindex">
-<base href="/"><link rel="icon" href="flowline-favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png"><link rel="manifest" href="site.webmanifest">
+<base href="/"><link rel="icon" href="flowline-favicon.svg?v=3" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png"><link rel="manifest" href="site.webmanifest">
 <link rel="stylesheet" href="assets/css/styles.css?v=${ASSET_V}"><style>${themeCss()}</style></head>
 <body class="page-404">${header(from).replace(/href="\.\//g, 'href="/')}
 <main id="main"><section class="page-header"><div class="container"><p class="eyebrow">404</p><h1>That page doesn't exist.</h1><p class="lede">The link may be out of date. Try one of the pages in the menu, or head back to the home page.</p><div class="btn-row"><a class="btn btn--primary" href="/">Back to home</a></div></div></section></main>
@@ -847,7 +847,7 @@ function webManifest() {
     display: "standalone",
     background_color: C.theme.colors.background,
     theme_color: C.theme.colors.primary,
-    icons: [{ src: "/flowline-favicon.svg?v=2", sizes: "any", type: "image/svg+xml", purpose: "any" }]
+    icons: [{ src: "/flowline-favicon.svg?v=3", sizes: "any", type: "image/svg+xml", purpose: "any" }]
   }, null, 2) + "\n";
 }
 

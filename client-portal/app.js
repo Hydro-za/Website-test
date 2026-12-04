@@ -1,6 +1,7 @@
 /* Flowline Studio client portal
-   Talks to the existing portal-api actions only (no backend changes needed). */
+   Talks to the portal-api edge function (Supabase). */
 const API = "https://ajouqrblnocyancldrsn.supabase.co/functions/v1/portal-api";
+const SUPABASE_KEY = "sb_publishable_5viIGCWuc6y4IHU8JKfzUg_5VusuTaw"; // publishable key, safe in the browser (used for storage uploads)
 const SUPPORT_EMAIL = "hello@flowlinestudio.co.za";
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -21,6 +22,9 @@ const state = {
   filters: { invoices: "all", approvals: "pending", files: "" },
   adminQ: "",
   adminData: null,
+  adminClient: null,
+  adminTab: "messages",
+  busy: false,
   poll: null,
 };
 
@@ -65,13 +69,13 @@ function tone(status) {
   const s = String(status || "").toLowerCase();
   if (["completed", "approved", "paid", "resolved", "closed", "done"].includes(s)) return "good";
   if (["overdue", "rejected", "on_hold"].includes(s)) return "bad";
-  if (["pending", "review", "unpaid", "partially_paid", "changes_requested", "open"].includes(s)) return "warn";
+  if (["pending", "review", "unpaid", "sent", "partially_paid", "changes_requested", "open"].includes(s)) return "warn";
   if (["in_progress", "planning", "shared"].includes(s)) return "info";
   return "neutral";
 }
 const badge = (status, text) => `<span class="badge ${tone(status)}">${esc(text || label(status))}</span>`;
 
-const outstanding = i => ["unpaid", "overdue", "partially_paid"].includes(i.status);
+const outstanding = i => ["unpaid", "sent", "overdue", "partially_paid"].includes(i.status);
 const isOverdue = i => i.status === "overdue" || (outstanding(i) && i.due_date && daysUntil(i.due_date) < 0);
 function sumByCurrency(list) {
   const m = {};
@@ -167,7 +171,7 @@ function fieldHtml(f) {
   if (f.type === "textarea") input = `<textarea id="${id}" name="${f.name}"${req}${ph} rows="${f.rows || 4}">${val}</textarea>`;
   else if (f.type === "select") input = `<select id="${id}" name="${f.name}">${f.options.map(o => `<option value="${esc(o[0])}"${String(o[0]) === String(f.value) ? " selected" : ""}>${esc(o[1])}</option>`).join("")}</select>`;
   else if (f.type === "range") input = `<div class="range-row"><input id="${id}" name="${f.name}" type="range" min="0" max="100" step="5" value="${val || 0}"><output data-out="${f.name}">${val || 0}%</output></div>`;
-  else input = `<input id="${id}" name="${f.name}" type="${f.type || "text"}"${req}${ph}${f.list ? ` list="${id}-list"` : ""} value="${val}" autocomplete="off">${f.list ? `<datalist id="${id}-list">${f.list.map(o => `<option value="${esc(o)}">`).join("")}</datalist>` : ""}`;
+  else input = `<input id="${id}" name="${f.name}" type="${f.type || "text"}"${f.step ? ` step="${f.step}" min="0"` : ""}${req}${ph}${f.list ? ` list="${id}-list"` : ""} value="${val}" autocomplete="off">${f.list ? `<datalist id="${id}-list">${f.list.map(o => `<option value="${esc(o)}">`).join("")}</datalist>` : ""}`;
   return `<label for="${id}">${esc(f.label)}${input}${f.help ? `<span class="help">${esc(f.help)}</span>` : ""}</label>`;
 }
 /* Form modal. onSubmit may throw to keep the modal open and show the error. */
@@ -270,6 +274,7 @@ const VIEWS = [["overview", "Overview", "Home"], ["project", "My project", "Proj
 function counts() {
   const d = state.data || {};
   return {
+    messages: (d.messages || []).filter(m => m.sender_type === "admin" && !m.read_at).length,
     approvals: (d.approvals || []).filter(a => a.status === "pending").length,
     invoices: (d.invoices || []).filter(outstanding).length,
   };
@@ -372,7 +377,7 @@ const pages = {
   },
   files() {
     return ["Files & documents", "Your project files and shared deliverables.",
-      `<section class="panel"><div class="panel-head"><h2>Shared files</h2><div class="search"><span>${icon("search", 15)}</span><input id="file-search" type="search" placeholder="Search files" value="${esc(state.filters.files)}" aria-label="Search files"></div></div><div id="file-list">${filesHtml()}</div></section>`];
+      `<section class="panel"><div class="panel-head"><h2>Shared files</h2><div class="head-tools"><button class="btn primary sm" id="client-upload-btn" type="button">${icon("plus", 15)} Upload file</button><input type="file" id="client-file-input" class="sr-only" multiple tabindex="-1"><div class="search"><span>${icon("search", 15)}</span><input id="file-search" type="search" placeholder="Search files" value="${esc(state.filters.files)}" aria-label="Search files"></div></div></div><div id="upload-status" aria-live="polite"></div><div id="file-list">${filesHtml()}</div></section>`];
   },
   invoices() {
     const { invoices } = groupData();
@@ -422,12 +427,64 @@ function filesHtml() {
   const { files } = groupData();
   const q = state.filters.files.trim().toLowerCase();
   const list = files.filter(f => !q || String(f.file_name || "").toLowerCase().includes(q)).sort(byDateDesc);
-  if (!list.length) return q ? empty("search", "No files match", "Try a different search.") : empty("files", "No files shared yet", "Files your team shares will appear here.");
+  if (!list.length) return q ? empty("search", "No files match", "Try a different search.") : empty("files", "No files yet", "Files your team shares will appear here. You can upload files for us too.");
   return list.map(f => {
     const ext = (String(f.file_name || "").split(".").pop() || "file").slice(0, 4).toUpperCase();
-    const url = safeUrl(f.url || f.file_url || f.download_url || f.signed_url);
-    return `<div class="list-row"><div class="file-ic">${esc(ext)}</div><div class="grow"><div class="list-title">${esc(f.file_name)}</div><div class="list-meta">Added ${date(f.created_at)}</div></div>${url ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">${icon("download", 15)} Download</a>` : badge("shared", "Shared")}</div>`;
+    return `<div class="list-row"><div class="file-ic">${esc(ext)}</div><div class="grow"><div class="list-title">${esc(f.file_name)}</div><div class="list-meta">${esc(fileRowMeta(f, false))}</div></div><button class="btn sm" data-download="${esc(f.id)}">${icon("download", 15)} Download</button></div>`;
   }).join("");
+}
+function fmtSize(n) {
+  n = Number(n || 0); if (!n) return "";
+  return n < 1024 ? n + " B" : n < 1048576 ? Math.round(n / 1024) + " KB" : (n / 1048576).toFixed(1) + " MB";
+}
+function fileRowMeta(f, admin) {
+  const who = f.uploaded_by === "client" ? (admin ? "Uploaded by client" : "Uploaded by you") : (admin ? "Shared by you" : "Shared by Flowline");
+  return [fmtSize(f.file_size), who, date(f.created_at)].filter(Boolean).join(" · ");
+}
+async function downloadFile(id, admin, btn) {
+  if (btn) btn.disabled = true;
+  try {
+    const r = await call(admin ? "admin_file_url" : "client_file_url", { file_id: id }, admin);
+    const a = document.createElement("a"); a.href = r.url; a.rel = "noopener"; document.body.append(a); a.click(); a.remove();
+  } catch (e) { toast(e.message, "err"); }
+  finally { if (btn) setTimeout(() => { btn.disabled = false; }, 800); }
+}
+function wireUpload(btn, input, dropEl, handler) {
+  btn.onclick = () => input.click();
+  input.onchange = () => { const fl = Array.from(input.files || []); input.value = ""; if (fl.length) handler(fl); };
+  ["dragenter", "dragover"].forEach(ev => dropEl.addEventListener(ev, e => { if (e.dataTransfer?.types?.includes("Files")) { e.preventDefault(); dropEl.classList.add("dragging"); } }));
+  ["dragleave", "drop"].forEach(ev => dropEl.addEventListener(ev, e => { if (ev === "drop") e.preventDefault(); if (ev === "dragleave" && dropEl.contains(e.relatedTarget)) return; dropEl.classList.remove("dragging"); }));
+  dropEl.addEventListener("drop", e => { const fl = Array.from(e.dataTransfer?.files || []); if (fl.length) handler(fl); });
+}
+/* Uploads files straight to private storage via signed URLs. Returns true if any succeeded. */
+async function uploadFiles(fileList, opts, statusEl) {
+  const MAX = 25 * 1024 * 1024;
+  let okCount = 0;
+  state.busy = true;
+  const line = (n, f, text, cls) => { let el = statusEl.querySelector(`[data-up="${n}"]`); if (!el) { el = document.createElement("div"); el.dataset.up = n; statusEl.append(el); } el.className = "upload-line " + (cls || ""); el.textContent = f.name + " — " + text; };
+  statusEl.innerHTML = "";
+  for (let n = 0; n < fileList.length; n++) {
+    const f = fileList[n];
+    if (f.size > MAX) { line(n, f, "too large (25 MB max)", "err"); continue; }
+    if (!f.size) { line(n, f, "file is empty", "err"); continue; }
+    line(n, f, "uploading…");
+    let rec = null;
+    try {
+      const payload = { file_name: f.name, file_size: f.size, content_type: f.type || "application/octet-stream" };
+      if (opts.admin) { payload.client_id = opts.clientId; if (opts.projectId) payload.project_id = opts.projectId; }
+      rec = await call(opts.admin ? "admin_file_upload" : "client_file_upload", payload, opts.admin);
+      const fd = new FormData(); fd.append("cacheControl", "3600"); fd.append("", f);
+      const res = await fetch(rec.upload.signedUrl, { method: "PUT", headers: { apikey: SUPABASE_KEY, "x-upsert": "false" }, body: fd });
+      if (!res.ok) throw new Error("The upload didn't finish. Please try again.");
+      okCount++; line(n, f, "uploaded", "ok");
+    } catch (e) {
+      line(n, f, e.message || "failed", "err");
+      if (rec?.file?.id) (opts.admin ? call("admin_file_delete", { file_id: rec.file.id }, true) : call("client_file_abort", { file_id: rec.file.id })).catch(() => {});
+    }
+  }
+  state.busy = false;
+  if (okCount) toast(okCount === 1 ? "File uploaded" : okCount + " files uploaded");
+  return okCount > 0;
 }
 function invoicesHtml() {
   const { invoices } = groupData();
@@ -444,12 +501,13 @@ function approvalsHtml() {
   const pend = state.filters.approvals === "pending";
   const list = approvals.filter(a => pend ? a.status === "pending" : a.status !== "pending").sort(byDateDesc);
   if (!list.length) return pend ? empty("approvals", "Nothing to approve", "There are no approvals waiting for you.") : empty("clock", "No history yet", "Items you’ve responded to will show here.");
-  return list.map(a => `<div class="approval"><div class="approval-top"><div><div class="list-title">${esc(a.title)}</div>${a.description ? `<p class="approval-desc">${esc(a.description)}</p>` : ""}</div>${badge(a.status)}</div>${a.response ? `<p class="approval-resp"><strong>Your note:</strong> ${esc(a.response)}</p>` : ""}${a.status === "pending" ? `<div class="approval-actions"><button class="btn primary sm" data-approve="${esc(a.id)}">${icon("check", 15)} Approve</button><button class="btn sm" data-changes="${esc(a.id)}">Request changes</button></div>` : ""}</div>`).join("");
+  return list.map(a => `<div class="approval"><div class="approval-top"><div><div class="list-title">${esc(a.title)}</div>${a.description ? `<p class="approval-desc">${esc(a.description)}</p>` : ""}</div>${badge(a.status)}</div>${a.client_response ? `<p class="approval-resp"><strong>Your note:</strong> ${esc(a.client_response)}</p>` : ""}${a.status === "pending" ? `<div class="approval-actions"><button class="btn primary sm" data-approve="${esc(a.id)}">${icon("check", 15)} Approve</button><button class="btn sm" data-changes="${esc(a.id)}">Request changes</button></div>` : ""}</div>`).join("");
 }
 
 const wire = {
   messages() {
     const t = $("#thread"); if (t) t.scrollTop = t.scrollHeight;
+    markClientRead();
     const ta = $("#message-body"), form = $("#message-form");
     const grow = () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 160) + "px"; };
     ta.addEventListener("input", grow);
@@ -469,6 +527,11 @@ const wire = {
   },
   files() {
     $("#file-search").oninput = e => { state.filters.files = e.target.value; $("#file-list").innerHTML = filesHtml(); };
+    $("#file-list").onclick = e => { const b = e.target.closest("[data-download]"); if (b) downloadFile(b.dataset.download, false, b); };
+    wireUpload($("#client-upload-btn"), $("#client-file-input"), $("#main .panel"), async fl => {
+      const ok = await uploadFiles(fl, { admin: false, projectId: groupData().project?.id }, $("#upload-status"));
+      if (ok) { await refreshData(); $("#file-list").innerHTML = filesHtml(); updateBadges(); }
+    });
   },
   invoices() {
     $$("[data-inv-filter]").forEach(b => b.onclick = () => { state.filters.invoices = b.dataset.invFilter; renderView("invoices"); });
@@ -494,6 +557,14 @@ const wire = {
     };
   },
 };
+function markClientRead() {
+  const un = (state.data?.messages || []).filter(m => m.sender_type === "admin" && !m.read_at);
+  if (!un.length) return;
+  const now = new Date().toISOString();
+  un.forEach(m => { m.read_at = now; });
+  call("mark_messages_read").catch(() => {});
+  updateBadges();
+}
 async function respondApproval(id, status, response) {
   await call("respond_approval", { approval_id: id, status, response });
   toast(status === "approved" ? "Approved — thank you" : "Your feedback was sent");
@@ -522,7 +593,7 @@ function startPolling() {
       updateBadges();
       const adminMsgs = (d.messages || []).filter(m => m.sender_type === "admin").length;
       if (adminMsgs > prevAdminMsgs && state.view !== "messages") toast("New message from Flowline Studio");
-      if (state.view === "messages") paintThread(false);
+      if (state.view === "messages") { paintThread(false); markClientRead(); }
       else if (!$(".modal-backdrop") && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "")) { const y = scrollY; renderView(state.view); scrollTo({ top: y }); }
     } catch {}
   }, 30000);
@@ -530,64 +601,337 @@ function startPolling() {
 function stopPolling() { if (state.poll) clearInterval(state.poll); state.poll = null; }
 
 /* ---------- admin ---------- */
-async function loadAdmin() { const d = await call("admin_dashboard", {}, true); state.adminData = d; state.admin = true; renderAdmin(); }
-function renderAdmin() {
+const ADMIN_TABS = [["messages", "Messages"], ["projects", "Projects"], ["invoices", "Invoices"], ["approvals", "Approvals"], ["files", "Files"], ["support", "Support"]];
+const HOT_TABS = new Set(["messages", "approvals", "support"]);
+const PROJECT_STATUS_OPTS = [["planning", "Planning"], ["in_progress", "In progress"], ["review", "In review"], ["completed", "Completed"], ["on_hold", "On hold"]];
+const INVOICE_STATUS_OPTS = [["unpaid", "Unpaid"], ["sent", "Sent"], ["partially_paid", "Partially paid"], ["paid", "Paid"], ["overdue", "Overdue"], ["cancelled", "Cancelled"], ["draft", "Draft (hidden from client)"]];
+const SUPPORT_STATUS_OPTS = [["open", "Open"], ["in_progress", "In progress"], ["resolved", "Resolved"], ["closed", "Closed"]];
+const CURRENCIES = ["ZAR", "USD", "EUR", "GBP"];
+const SERVICE_TYPES = ["Business website", "Brand system", "Web app", "Video", "Motion graphics", "Systems & automation"];
+
+const clientOf = (d, id) => d.clients.find(c => c.id === id);
+const isClientUnread = m => m.sender_type === "client" && !m.read_at;
+const unreadFor = (d, id) => d.messages.filter(m => m.client_id === id && isClientUnread(m)).length;
+const unreadAll = d => d.messages.filter(isClientUnread).length;
+function adminCounts(d, id) {
+  return {
+    messages: unreadFor(d, id),
+    projects: d.projects.filter(p => p.client_id === id).length,
+    invoices: d.invoices.filter(i => i.client_id === id && outstanding(i)).length,
+    approvals: d.approvals.filter(a => a.client_id === id && a.status === "pending").length,
+    files: d.files.filter(f => f.client_id === id).length,
+    support: d.support.filter(s => s.client_id === id && (s.status === "open" || s.status === "in_progress")).length,
+  };
+}
+function adminRoute() {
+  const m = location.hash.match(/^#\/admin\/([0-9a-fA-F-]{36})(?:\/([a-z]+))?/);
+  return m ? { id: m[1], tab: ADMIN_TABS.some(t => t[0] === m[2]) ? m[2] : "messages" } : null;
+}
+function syncAdminRoute() {
+  const r = adminRoute();
+  if (r && clientOf(state.adminData, r.id)) { state.adminClient = r.id; state.adminTab = r.tab; }
+  else state.adminClient = null;
+}
+window.addEventListener("hashchange", () => {
+  if (!state.admin || !state.adminData) return;
+  const prev = state.adminClient, prevTab = state.adminTab;
+  syncAdminRoute();
+  if (state.adminClient !== prev || (state.adminClient && state.adminTab !== prevTab)) renderAdmin();
+});
+
+async function loadAdmin() {
+  state.adminData = await call("admin_dashboard", {}, true);
+  state.admin = true;
+  syncAdminRoute();
+  renderAdmin();
+  startAdminPolling();
+}
+async function reloadAdmin() { state.adminData = await call("admin_dashboard", {}, true); renderAdmin(true); }
+function adminSignOut() {
+  stopPolling();
+  state.admin = false; state.adminCode = null; state.adminData = null; state.adminClient = null;
+  safe.del("sessionStorage", "flowline_admin"); safe.del("localStorage", "flowline_admin");
+  history.replaceState(null, "", location.pathname);
+  loginScreen();
+}
+
+function startAdminPolling() {
+  stopPolling();
+  state.poll = setInterval(async () => {
+    if (document.hidden || !state.admin || !state.adminCode || state.busy) return;
+    try {
+      const before = JSON.stringify(state.adminData), prev = state.adminData;
+      const d = await call("admin_dashboard", {}, true);
+      if (JSON.stringify(d) === before) return;
+      state.adminData = d;
+      const viewing = state.adminClient && state.adminTab === "messages" ? state.adminClient : null;
+      const fresh = d.clients.find(c => c.id !== viewing && unreadFor(d, c.id) > unreadFor(prev, c.id));
+      if (fresh) toast("New message from " + fresh.name);
+      if (viewing) { paintAdminThread(false); markAdminRead(viewing); }
+      else if (!$(".modal-backdrop") && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "")) renderAdmin(true);
+    } catch {}
+  }, 30000);
+}
+function markAdminRead(cid) {
+  const un = state.adminData.messages.filter(m => m.client_id === cid && isClientUnread(m));
+  if (!un.length) return;
+  const now = new Date().toISOString();
+  un.forEach(m => { m.read_at = now; });
+  call("admin_mark_read", { client_id: cid }, true).catch(() => {});
+  $$('.tab[href$="/messages"] .tab-count').forEach(el => el.remove());
+}
+
+function renderAdmin(keep) {
   const d = state.adminData;
-  document.title = "Studio workspace — Flowline Studio";
+  const c = state.adminClient ? clientOf(d, state.adminClient) : null;
+  if (!c) state.adminClient = null;
+  document.title = (c ? c.name + " · " : "") + "Studio workspace — Flowline Studio";
+  const y = window.scrollY;
+  $("#app").innerHTML = `<div class="app-shell"><header class="topbar">${brand()}<div class="user-chip"><span class="user-name">Studio administration</span><button class="btn sm" id="admin-out">Sign out</button></div></header><main class="admin-layout">${c ? clientDetail(d, c) : adminHome(d)}</main></div>`;
+  $("#admin-out").onclick = adminSignOut;
+  if (c) wireClientDetail(c); else wireAdminHome();
+  window.scrollTo({ top: keep ? y : 0 });
+}
+
+/* --- admin home --- */
+function attentionItems(d) {
+  const items = [], byClient = {};
+  d.messages.filter(isClientUnread).forEach(m => { (byClient[m.client_id] = byClient[m.client_id] || []).push(m); });
+  Object.keys(byClient).forEach(cid => {
+    const ms = byClient[cid].sort(byDateDesc);
+    items.push({ at: ms[0].created_at, icon: "messages", title: `${ms.length} new ${ms.length === 1 ? "message" : "messages"} from ${clientOf(d, cid)?.name || "a client"}`, text: ms[0].body, cid, tab: "messages" });
+  });
+  d.support.filter(s => s.status === "open").forEach(s => items.push({ at: s.created_at, icon: "support", title: "Support request: " + s.subject, text: clientOf(d, s.client_id)?.name || "", cid: s.client_id, tab: "support" }));
+  d.approvals.filter(a => a.status === "changes_requested").forEach(a => items.push({ at: a.responded_at || a.created_at, icon: "approvals", title: "Changes requested: " + a.title, text: a.client_response || "", cid: a.client_id, tab: "approvals" }));
+  d.invoices.filter(isOverdue).forEach(i => items.push({ at: i.due_date || i.created_at, icon: "alert", title: `Overdue: ${i.invoice_number} (${money(i.amount, i.currency)})`, text: clientOf(d, i.client_id)?.name || "", cid: i.client_id, tab: "invoices" }));
+  return items.filter(x => x.cid && clientOf(d, x.cid)).sort((a, b) => new Date(b.at) - new Date(a.at));
+}
+function adminHome(d) {
   const q = state.adminQ.trim().toLowerCase();
-  $("#app").innerHTML = `<div class="app-shell"><header class="topbar">${brand()}<div class="user-chip"><span class="user-name">Studio administration</span><button class="btn sm" id="admin-out">Sign out</button></div></header><main class="admin-layout"><div class="page-heading"><div><h1>Client workspace</h1><p>Manage access codes, projects and client activity.</p></div><button class="btn primary" id="new-client">${icon("plus", 16)} Add client</button></div>
-  <section class="card-grid"><div class="stat-card static"><div class="muted-label">Total clients</div><div class="stat-value">${d.clients.length}</div></div><div class="stat-card static"><div class="muted-label">Active projects</div><div class="stat-value">${d.projects.filter(p => p.status !== "completed").length}</div></div><div class="stat-card static"><div class="muted-label">Pending approvals</div><div class="stat-value">${d.approvals.filter(a => a.status === "pending").length}</div></div></section>
+  const att = attentionItems(d);
+  return `<div class="page-heading"><div><h1>Client workspace</h1><p>Manage clients, projects, invoices and conversations.</p></div><button class="btn primary" id="new-client">${icon("plus", 16)} Add client</button></div>
+  <section class="card-grid four"><div class="stat-card static"><div class="muted-label">Total clients</div><div class="stat-value">${d.clients.length}</div></div><div class="stat-card static"><div class="muted-label">Active projects</div><div class="stat-value">${d.projects.filter(p => p.status !== "completed").length}</div></div><div class="stat-card static"><div class="muted-label">Unread messages</div><div class="stat-value">${unreadAll(d)}</div></div><div class="stat-card static"><div class="muted-label">Pending approvals</div><div class="stat-value">${d.approvals.filter(a => a.status === "pending").length}</div></div></section>
+  <section class="panel"><div class="panel-head"><h2>Needs your attention</h2><span class="muted-label">${att.length} ${att.length === 1 ? "ITEM" : "ITEMS"}</span></div>${att.length ? `<ul class="feed">${att.slice(0, 8).map(x => `<li><button data-open-client="${esc(x.cid)}" data-open-tab="${x.tab}"><span class="feed-ic">${icon(x.icon, 16)}</span><span class="feed-tx"><strong>${esc(x.title)}</strong>${x.text ? `<small>${esc(x.text)}</small>` : ""}</span><time>${relTime(x.at)}</time></button></li>`).join("")}</ul>` : empty("check", "All clear", "No unread messages or open requests.")}</section>
   <div class="toolbar"><div class="search wide"><span>${icon("search", 15)}</span><input id="admin-search" type="search" placeholder="Search clients and projects" value="${esc(state.adminQ)}" aria-label="Search clients and projects"></div></div>
   <section class="panel"><div class="panel-head"><h2>Clients</h2><span class="muted-label">ACCESS MANAGEMENT</span></div><div class="table-wrap" id="client-table">${clientTable(d, q)}</div></section>
-  <section class="panel"><div class="panel-head"><h2>All projects</h2></div><div class="table-wrap" id="project-table">${projectTable(d, q)}</div></section></main></div>`;
-  $("#admin-out").onclick = () => { state.admin = false; state.adminCode = null; state.adminData = null; safe.del("sessionStorage", "flowline_admin"); safe.del("localStorage", "flowline_admin"); loginScreen(); };
-  $("#new-client").onclick = createClient;
-  $("#admin-search").oninput = e => { state.adminQ = e.target.value; const qq = state.adminQ.trim().toLowerCase(); $("#client-table").innerHTML = clientTable(d, qq); $("#project-table").innerHTML = projectTable(d, qq); wireAdminTables(); };
-  wireAdminTables();
+  <section class="panel"><div class="panel-head"><h2>All projects</h2></div><div class="table-wrap" id="project-table">${projectTable(d, q)}</div></section>`;
 }
 function clientTable(d, q) {
   const rows = d.clients.filter(c => !q || [c.name, c.company_name, c.contact_email].some(v => String(v || "").toLowerCase().includes(q)));
-  return `<table><thead><tr><th>Client</th><th>Company</th><th>Projects</th><th>Access</th><th>Actions</th></tr></thead><tbody>${rows.map(c => `<tr><td><strong>${esc(c.name)}</strong><div class="list-meta">${esc(c.contact_email || "")}</div></td><td>${esc(c.company_name || "—")}</td><td>${d.projects.filter(p => p.client_id === c.id).length}</td><td>${c.is_active ? badge("completed", "Active") : badge("on_hold", "Disabled")}</td><td class="actions"><button class="btn sm" data-toggle-client="${esc(c.id)}">${c.is_active ? "Disable" : "Enable"}</button><button class="btn sm" data-add-project="${esc(c.id)}">Add project</button><button class="btn sm" data-reset-code="${esc(c.id)}">Reset code</button></td></tr>`).join("") || `<tr><td colspan="5" class="muted">${q ? "No clients match your search." : "No clients added yet."}</td></tr>`}</tbody></table>`;
+  return `<table><thead><tr><th>Client</th><th>Company</th><th>Projects</th><th>Activity</th><th>Access</th><th>Actions</th></tr></thead><tbody>${rows.map(c => {
+    const n = adminCounts(d, c.id);
+    const act = [n.messages ? `<span class="badge info">${n.messages} unread</span>` : "", n.approvals ? `<span class="badge warn">${n.approvals} to approve</span>` : "", n.support ? `<span class="badge warn">${n.support} support</span>` : ""].filter(Boolean).join(" ");
+    return `<tr><td><button class="link-cell" data-open-client="${esc(c.id)}"><strong>${esc(c.name)}</strong></button><div class="list-meta">${esc(c.contact_email || "")}</div></td><td>${esc(c.company_name || "—")}</td><td>${n.projects}</td><td class="activity">${act || '<span class="list-meta">—</span>'}</td><td>${c.is_active ? badge("completed", "Active") : badge("on_hold", "Disabled")}</td><td class="actions"><button class="btn sm primary" data-open-client="${esc(c.id)}">Open</button><button class="btn sm" data-reset-code="${esc(c.id)}">Reset code</button><button class="btn sm" data-toggle-client="${esc(c.id)}">${c.is_active ? "Disable" : "Enable"}</button></td></tr>`;
+  }).join("") || `<tr><td colspan="6" class="muted">${q ? "No clients match your search." : "No clients added yet."}</td></tr>`}</tbody></table>`;
 }
 function projectTable(d, q) {
-  const rows = d.projects.filter(p => { const cn = d.clients.find(c => c.id === p.client_id)?.name || ""; return !q || [p.name, cn, p.service_type].some(v => String(v || "").toLowerCase().includes(q)); });
-  return `<table><thead><tr><th>Project</th><th>Client</th><th>Status</th><th>Progress</th><th>Action</th></tr></thead><tbody>${rows.map(p => `<tr><td><strong>${esc(p.name)}</strong><div class="list-meta">${esc(p.service_type || "")}</div></td><td>${esc(d.clients.find(c => c.id === p.client_id)?.name || "—")}</td><td>${badge(p.status)}</td><td><div class="mini-bar"><span style="width:${pct(p.progress_percent)}%"></span></div><span class="list-meta">${pct(p.progress_percent)}%</span></td><td class="actions"><button class="btn sm" data-update-project="${esc(p.id)}">Update</button></td></tr>`).join("") || `<tr><td colspan="5" class="muted">${q ? "No projects match your search." : "No projects yet."}</td></tr>`}</tbody></table>`;
+  const rows = d.projects.filter(p => { const cn = clientOf(d, p.client_id)?.name || ""; return !q || [p.name, cn, p.service_type].some(v => String(v || "").toLowerCase().includes(q)); });
+  return `<table><thead><tr><th>Project</th><th>Client</th><th>Status</th><th>Progress</th><th>Action</th></tr></thead><tbody>${rows.map(p => `<tr><td><strong>${esc(p.name)}</strong><div class="list-meta">${esc(p.service_type || "")}</div></td><td>${esc(clientOf(d, p.client_id)?.name || "—")}</td><td>${badge(p.status)}</td><td><div class="mini-bar"><span style="width:${pct(p.progress_percent)}%"></span></div><span class="list-meta">${pct(p.progress_percent)}%</span></td><td class="actions"><button class="btn sm" data-update-project="${esc(p.id)}">Update</button><button class="btn sm" data-edit-project="${esc(p.id)}">Edit</button></td></tr>`).join("") || `<tr><td colspan="5" class="muted">${q ? "No projects match your search." : "No projects yet."}</td></tr>`}</tbody></table>`;
 }
+function wireAdminHome() {
+  const d = state.adminData;
+  $("#new-client").onclick = createClient;
+  $("#admin-search").oninput = e => {
+    state.adminQ = e.target.value; const qq = state.adminQ.trim().toLowerCase();
+    $("#client-table").innerHTML = clientTable(d, qq); $("#project-table").innerHTML = projectTable(d, qq); wireAdminTables();
+  };
+  wireAdminTables();
+}
+
+/* --- client detail --- */
+function clientDetail(d, c) {
+  const tab = state.adminTab, n = adminCounts(d, c.id);
+  const contact = [c.company_name, c.contact_email, c.contact_phone].filter(Boolean).map(esc).join(" · ");
+  return `<a class="back-link" href="#/admin">${icon("arrow", 14)} All clients</a>
+  <div class="page-heading"><div><h1>${esc(c.name)}</h1><p>${contact || "No contact details yet"}${c.is_active ? "" : ` ${badge("on_hold", "Access disabled")}`}</p></div><div class="head-actions"><button class="btn sm" data-reset-code="${esc(c.id)}">Reset code</button><button class="btn sm" data-toggle-client="${esc(c.id)}">${c.is_active ? "Disable access" : "Enable access"}</button></div></div>
+  <nav class="tabs" aria-label="Client sections">${ADMIN_TABS.map(t => `<a class="tab ${tab === t[0] ? "active" : ""}" href="#/admin/${esc(c.id)}/${t[0]}"${tab === t[0] ? ' aria-current="page"' : ""}>${t[1]}${n[t[0]] ? `<span class="tab-count ${HOT_TABS.has(t[0]) ? "hot" : ""}">${n[t[0]]}</span>` : ""}</a>`).join("")}</nav>
+  <div id="admin-tab">${adminTabs[tab](d, c)}</div>`;
+}
+function adminThreadHtml(msgs, c) {
+  if (!msgs.length) return empty("messages", "No messages yet", `Say hello to ${c.name} to start the conversation.`);
+  let last = "", out = "";
+  msgs.forEach(m => {
+    const day = date(m.created_at);
+    if (day !== last) { out += `<div class="day-sep"><span>${day}</span></div>`; last = day; }
+    const mine = m.sender_type === "admin";
+    out += `<div class="bubble-row ${mine ? "mine" : "theirs"}"><div class="bubble"><div class="bubble-who">${mine ? "You" : esc(c.name)}</div><div class="bubble-text">${esc(m.body)}</div><time>${new Date(m.created_at).toLocaleTimeString("en-ZA", { hour: "2-digit", minute: "2-digit" })}</time></div></div>`;
+  });
+  return out;
+}
+function paintAdminThread(stick) {
+  const t = $("#thread"), c = state.adminClient && clientOf(state.adminData, state.adminClient);
+  if (!t || !c) return;
+  const near = t.scrollHeight - t.scrollTop - t.clientHeight < 80;
+  t.innerHTML = adminThreadHtml(state.adminData.messages.filter(m => m.client_id === c.id).sort(byDateAsc), c);
+  if (stick || near) t.scrollTop = t.scrollHeight;
+}
+const adminTabs = {
+  messages(d, c) {
+    const msgs = d.messages.filter(m => m.client_id === c.id).sort(byDateAsc);
+    return `<section class="panel chat"><div class="panel-head"><h2>Conversation with ${esc(c.name)}</h2></div><div class="thread" id="thread" role="log" aria-live="polite">${adminThreadHtml(msgs, c)}</div><form id="admin-message-form" class="composer"><label class="sr-only" for="admin-message-body">Reply</label><textarea id="admin-message-body" rows="1" required placeholder="Reply to ${esc(c.name)}…  (Enter to send, Shift+Enter for a new line)"></textarea><button class="btn primary" id="send-btn">${icon("send", 16)} <span>Send</span></button></form></section>`;
+  },
+  projects(d, c) {
+    const ps = d.projects.filter(p => p.client_id === c.id);
+    return `<section class="panel"><div class="panel-head"><h2>Projects</h2><button class="btn primary sm" data-add-project="${esc(c.id)}">${icon("plus", 15)} Add project</button></div>${ps.length ? ps.map(p => `<div class="list-row project-row"><div class="grow"><div class="list-title">${esc(p.name)}</div><div class="list-meta">${esc(p.service_type || "Project")}${p.target_date ? " · Target " + date(p.target_date) : ""}</div><div class="mini-bar wide"><span style="width:${pct(p.progress_percent)}%"></span></div></div><div class="inv-right">${badge(p.status)}<span class="list-meta">${pct(p.progress_percent)}% complete</span></div><div class="inv-actions"><button class="btn sm" data-update-project="${esc(p.id)}">Post update</button><button class="btn sm" data-edit-project="${esc(p.id)}">Edit</button></div></div>`).join("") : empty("project", "No projects yet", "Add a project so the client can follow its progress.")}</section>`;
+  },
+  invoices(d, c) {
+    const list = d.invoices.filter(i => i.client_id === c.id).sort(byDateDesc);
+    const due = list.filter(outstanding), paid = list.filter(i => i.status === "paid");
+    return `<section class="card-grid"><div class="stat-card static"><div class="muted-label">Outstanding</div><div class="stat-value sm">${esc(sumByCurrency(due))}</div><div class="stat-sub">${due.length} ${due.length === 1 ? "invoice" : "invoices"}</div></div><div class="stat-card static"><div class="muted-label">Paid</div><div class="stat-value sm">${esc(sumByCurrency(paid))}</div><div class="stat-sub">${paid.length} ${paid.length === 1 ? "invoice" : "invoices"}</div></div><div class="stat-card static"><div class="muted-label">Total invoices</div><div class="stat-value sm">${list.length}</div><div class="stat-sub">All time</div></div></section>
+    <section class="panel"><div class="panel-head"><h2>Invoices</h2><button class="btn primary sm" id="new-invoice">${icon("plus", 15)} New invoice</button></div>${list.length ? list.map(i => { const od = isOverdue(i); return `<div class="list-row invoice"><div class="grow"><div class="list-title">${esc(i.invoice_number)} · ${esc(i.description || "Invoice")}</div><div class="list-meta">Issued ${date(i.issue_date || i.created_at)} · Due ${date(i.due_date)}${i.payment_url ? " · payment link set" : ""}</div></div><div class="inv-right"><strong>${money(i.amount, i.currency)}</strong>${badge(od ? "overdue" : i.status)}</div><div class="inv-actions">${outstanding(i) ? `<button class="btn sm" data-mark-paid="${esc(i.id)}">Mark paid</button>` : ""}<button class="btn sm" data-edit-invoice="${esc(i.id)}">Edit</button></div></div>`; }).join("") : empty("invoices", "No invoices yet", "Create an invoice and it appears in the client's portal straight away.")}</section>`;
+  },
+  approvals(d, c) {
+    const list = d.approvals.filter(a => a.client_id === c.id).sort(byDateDesc);
+    return `<section class="panel"><div class="panel-head"><h2>Approvals</h2><button class="btn primary sm" id="new-approval">${icon("plus", 15)} Request approval</button></div>${list.length ? list.map(a => `<div class="approval"><div class="approval-top"><div><div class="list-title">${esc(a.title)}</div>${a.description ? `<p class="approval-desc">${esc(a.description)}</p>` : ""}<div class="list-meta">Requested ${date(a.created_at)}${a.responded_at ? " · Responded " + date(a.responded_at) : ""}</div></div>${badge(a.status)}</div>${a.client_response ? `<p class="approval-resp"><strong>Client note:</strong> ${esc(a.client_response)}</p>` : ""}</div>`).join("") : empty("approvals", "No approvals yet", "Ask the client to sign off on designs, copy or milestones.")}</section>`;
+  },
+  files(d, c) {
+    const list = d.files.filter(f => f.client_id === c.id).sort(byDateDesc);
+    return `<section class="panel"><div class="panel-head"><h2>Files</h2><div class="head-tools"><button class="btn primary sm" id="admin-upload-btn" type="button">${icon("plus", 15)} Upload file</button><input type="file" id="admin-file-input" class="sr-only" multiple tabindex="-1"></div></div><div id="upload-status" aria-live="polite"></div><div id="admin-file-list">${list.length ? list.map(f => `<div class="list-row"><div class="file-ic">${esc((String(f.file_name || "").split(".").pop() || "file").slice(0, 4).toUpperCase())}</div><div class="grow"><div class="list-title">${esc(f.file_name)}</div><div class="list-meta">${esc(fileRowMeta(f, true))}</div></div><div class="inv-actions"><button class="btn sm" data-download="${esc(f.id)}">${icon("download", 15)} Download</button><button class="icon-btn" data-delete-file="${esc(f.id)}" aria-label="Delete ${esc(f.file_name)}" title="Delete">${icon("x", 16)}</button></div></div>`).join("") : empty("files", "No files yet", "Upload deliverables for the client, or wait for them to share files with you.")}</div></section>`;
+  },
+  support(d, c) {
+    const list = d.support.filter(s => s.client_id === c.id).sort(byDateDesc);
+    return `<section class="panel"><div class="panel-head"><h2>Support requests</h2></div>${list.length ? list.map(s => `<div class="approval"><div class="approval-top"><div><div class="list-title">${esc(s.subject)}</div><p class="approval-desc support-msg">${esc(s.message)}</p><div class="list-meta">${date(s.created_at)} · ${esc(label(s.priority || "normal"))} priority</div></div><select class="inline-select" data-support-status="${esc(s.id)}" aria-label="Status of ${esc(s.subject)}">${SUPPORT_STATUS_OPTS.map(o => `<option value="${o[0]}"${o[0] === s.status ? " selected" : ""}>${o[1]}</option>`).join("")}</select></div></div>`).join("") : empty("support", "No support requests", "Requests the client sends from their portal will show up here.")}</section>`;
+  },
+};
+
+function wireClientDetail(c) {
+  wireAdminTables();
+  adminWire[state.adminTab]?.(c);
+}
+const adminWire = {
+  messages(c) {
+    const t = $("#thread"); if (t) t.scrollTop = t.scrollHeight;
+    markAdminRead(c.id);
+    const ta = $("#admin-message-body"), form = $("#admin-message-form");
+    const grow = () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 160) + "px"; };
+    ta.addEventListener("input", grow);
+    ta.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const body = ta.value.trim(); if (!body) return;
+      const btn = $("#send-btn"); btn.disabled = true;
+      try {
+        await call("admin_send_message", { client_id: c.id, body }, true);
+        ta.value = ""; grow();
+        state.adminData = await call("admin_dashboard", {}, true);
+        paintAdminThread(true);
+      } catch (err) { toast(err.message, "err"); }
+      finally { btn.disabled = false; ta.focus(); }
+    };
+  },
+  invoices(c) {
+    $("#new-invoice").onclick = () => invoiceForm(c);
+    $$("[data-edit-invoice]").forEach(b => b.onclick = () => invoiceForm(c, state.adminData.invoices.find(i => i.id === b.dataset.editInvoice)));
+    $$("[data-mark-paid]").forEach(b => b.onclick = () => {
+      const i = state.adminData.invoices.find(x => x.id === b.dataset.markPaid);
+      confirmModal({ title: "Mark invoice as paid?", text: `${i?.invoice_number || "This invoice"} (${i ? money(i.amount, i.currency) : ""}) will show as paid in ${c.name}'s portal.`, confirm: "Mark paid",
+        onConfirm: async () => { await call("admin_update_invoice", { invoice_id: b.dataset.markPaid, status: "paid" }, true); toast("Invoice marked as paid"); await reloadAdmin(); } });
+    });
+  },
+  approvals(c) {
+    $("#new-approval").onclick = () => formModal({ title: "Request approval", intro: `${c.name} will see this under Approvals and can approve it or ask for changes.`, submit: "Send request",
+      fields: [{ name: "title", label: "What needs approval?", required: true, placeholder: "e.g. Homepage design v2" }, { name: "description", label: "Details (optional)", type: "textarea", rows: 4, placeholder: "Anything the client should look at or know…" }],
+      onSubmit: async v => { await call("admin_create_approval", { client_id: c.id, title: v.title.trim(), description: (v.description || "").trim() }, true); toast("Approval requested"); await reloadAdmin(); } });
+  },
+  files(c) {
+    const list = $("#admin-file-list");
+    list.onclick = e => {
+      const dl = e.target.closest("[data-download]"), del = e.target.closest("[data-delete-file]");
+      if (dl) downloadFile(dl.dataset.download, true, dl);
+      if (del) {
+        const f = state.adminData.files.find(x => x.id === del.dataset.deleteFile);
+        confirmModal({ title: "Delete this file?", text: `“${f?.file_name || "This file"}” will be removed for ${c.name} too. This can't be undone.`, confirm: "Delete file", danger: true,
+          onConfirm: async () => { await call("admin_file_delete", { file_id: del.dataset.deleteFile }, true); toast("File deleted"); await reloadAdmin(); } });
+      }
+    };
+    wireUpload($("#admin-upload-btn"), $("#admin-file-input"), list.closest(".panel"), async fl => {
+      const ok = await uploadFiles(fl, { admin: true, clientId: c.id }, $("#upload-status"));
+      if (ok) await reloadAdmin();
+    });
+  },
+  support(c) {
+    $$("[data-support-status]").forEach(sel => sel.onchange = async () => {
+      sel.disabled = true;
+      try { await call("admin_update_support", { support_id: sel.dataset.supportStatus, status: sel.value }, true); toast("Status updated"); await reloadAdmin(); }
+      catch (err) { toast(err.message, "err"); sel.disabled = false; }
+    });
+  },
+};
+
 function wireAdminTables() {
   const d = state.adminData;
+  $$("[data-open-client]").forEach(b => b.onclick = () => { location.hash = "#/admin/" + b.dataset.openClient + "/" + (b.dataset.openTab || "messages"); });
   $$("[data-add-project]").forEach(b => b.onclick = () => createProject(b.dataset.addProject));
   $$("[data-toggle-client]").forEach(b => b.onclick = () => {
-    const c = d.clients.find(x => String(x.id) === b.dataset.toggleClient);
-    const run = async () => { await call("toggle_client", { client_id: b.dataset.toggleClient }, true); toast(c?.is_active ? "Client disabled" : "Client enabled"); await loadAdmin(); };
+    const c = clientOf(d, b.dataset.toggleClient);
+    const run = async () => { await call("toggle_client", { client_id: b.dataset.toggleClient }, true); toast(c?.is_active ? "Client disabled" : "Client enabled"); await reloadAdmin(); };
     if (c?.is_active) confirmModal({ title: "Disable this client?", text: `${c.name} will no longer be able to sign in with their access code. You can re-enable them at any time.`, confirm: "Disable access", danger: true, onConfirm: run });
     else run().catch(e => toast(e.message, "err"));
   });
   $$("[data-reset-code]").forEach(b => b.onclick = () => {
-    const c = d.clients.find(x => String(x.id) === b.dataset.resetCode);
-    confirmModal({ title: "Reset access code?", text: `${c?.name || "This client"}’s current code will stop working and a new one will be generated.`, confirm: "Reset code", danger: true, onConfirm: async () => { const r = await call("reset_client_code", { client_id: b.dataset.resetCode }, true); await loadAdmin(); setTimeout(() => codeModal({ title: "New access code", intro: `New access code for ${c?.name || "the client"}:`, code: r.code }), 50); } });
+    const c = clientOf(d, b.dataset.resetCode);
+    confirmModal({ title: "Reset access code?", text: `${c?.name || "This client"}’s current code will stop working and a new one will be generated.`, confirm: "Reset code", danger: true, onConfirm: async () => { const r = await call("reset_client_code", { client_id: b.dataset.resetCode }, true); await reloadAdmin(); setTimeout(() => codeModal({ title: "New access code", intro: `New access code for ${c?.name || "the client"}:`, code: r.code }), 50); } });
   });
   $$("[data-update-project]").forEach(b => b.onclick = () => updateProject(b.dataset.updateProject));
+  $$("[data-edit-project]").forEach(b => b.onclick = () => editProject(b.dataset.editProject));
 }
+
+/* --- admin forms --- */
 function createClient() {
   formModal({ title: "Add client", intro: "Create a client and generate their private access code.", submit: "Create client",
-    fields: [{ name: "name", label: "Full name", required: true }, { name: "company_name", label: "Company (optional)" }, { name: "contact_email", label: "Email (optional)", type: "email" }],
-    onSubmit: async v => { const r = await call("create_client", { name: v.name.trim(), company_name: v.company_name.trim(), contact_email: v.contact_email.trim() }, true); await loadAdmin(); setTimeout(() => codeModal({ title: "Client created", intro: `Access code for ${v.name.trim()}:`, code: r.code }), 50); } });
+    fields: [{ name: "name", label: "Full name", required: true }, { name: "company_name", label: "Company (optional)" }, { name: "contact_email", label: "Email (optional)", type: "email" }, { name: "contact_phone", label: "Phone (optional)", type: "tel" }],
+    onSubmit: async v => { const r = await call("create_client", { name: v.name.trim(), company_name: v.company_name.trim(), contact_email: v.contact_email.trim(), contact_phone: (v.contact_phone || "").trim() }, true); await reloadAdmin(); setTimeout(() => codeModal({ title: "Client created", intro: `Access code for ${v.name.trim()}:`, code: r.code }), 50); } });
 }
 function createProject(client_id) {
   formModal({ title: "Add project", submit: "Create project",
-    fields: [{ name: "name", label: "Project name", required: true }, { name: "service_type", label: "Service type", list: ["Business website", "Brand system", "Web app", "Video", "Motion graphics", "Systems & automation"], placeholder: "e.g. Business website" }],
-    onSubmit: async v => { await call("create_project", { client_id, name: v.name.trim(), service_type: v.service_type.trim() }, true); toast("Project created"); await loadAdmin(); } });
+    fields: [{ name: "name", label: "Project name", required: true }, { name: "service_type", label: "Service type", list: SERVICE_TYPES, placeholder: "e.g. Business website" }, { name: "target_date", label: "Target delivery date (optional)", type: "date" }],
+    onSubmit: async v => { await call("create_project", { client_id, name: v.name.trim(), service_type: v.service_type.trim(), target_date: v.target_date || null }, true); toast("Project created"); await reloadAdmin(); } });
+}
+function editProject(project_id) {
+  const p = state.adminData.projects.find(x => x.id === project_id) || {};
+  formModal({ title: "Edit project details", intro: "Changes show on the client's project page.", submit: "Save changes",
+    fields: [
+      { name: "name", label: "Project name", required: true, value: p.name || "" },
+      { name: "service_type", label: "Service type", list: SERVICE_TYPES, value: p.service_type || "" },
+      { name: "description", label: "Description (optional)", type: "textarea", rows: 3, value: p.description || "" },
+      { name: "start_date", label: "Start date", type: "date", value: p.start_date || "" },
+      { name: "target_date", label: "Target delivery date", type: "date", value: p.target_date || "" },
+      { name: "website_url", label: "Website address (optional)", value: p.website_url || "", placeholder: "https://…" },
+    ],
+    onSubmit: async v => { await call("edit_project", { project_id, name: v.name.trim(), service_type: v.service_type.trim(), description: (v.description || "").trim(), start_date: v.start_date || null, target_date: v.target_date || null, website_url: (v.website_url || "").trim() }, true); toast("Project saved"); await reloadAdmin(); } });
 }
 function updateProject(project_id) {
   const p = state.adminData.projects.find(x => String(x.id) === String(project_id)) || {};
   formModal({ title: "Update project", intro: p.name ? p.name : "", submit: "Post update",
     fields: [
       { name: "progress_percent", label: "Progress", type: "range", value: pct(p.progress_percent) },
-      { name: "status", label: "Status", type: "select", value: p.status || "in_progress", options: [["planning", "Planning"], ["in_progress", "In progress"], ["review", "In review"], ["completed", "Completed"], ["on_hold", "On hold"]] },
+      { name: "status", label: "Status", type: "select", value: p.status || "in_progress", options: PROJECT_STATUS_OPTS },
       { name: "title", label: "Update title", value: "Project progress update", required: true },
       { name: "body", label: "Details (shown to the client)", type: "textarea", rows: 4 },
     ],
-    onSubmit: async v => { await call("update_project", { project_id, progress_percent: Number(v.progress_percent), status: v.status, title: v.title.trim(), body: (v.body || "").trim() }, true); toast("Project updated"); await loadAdmin(); } });
+    onSubmit: async v => { await call("update_project", { project_id, progress_percent: Number(v.progress_percent), status: v.status, title: v.title.trim(), body: (v.body || "").trim() }, true); toast("Project updated"); await reloadAdmin(); } });
+}
+function invoiceForm(c, inv) {
+  const editing = !!inv, projects = state.adminData.projects.filter(p => p.client_id === c.id);
+  const fields = [
+    { name: "description", label: "Description", required: true, value: inv?.description || "", placeholder: "e.g. Website design — 50% deposit" },
+    { name: "amount", label: "Amount", type: "number", step: "0.01", required: true, value: inv ? inv.amount : "" },
+  ];
+  if (!editing) fields.push({ name: "currency", label: "Currency", type: "select", value: "ZAR", options: CURRENCIES.map(x => [x, x]) });
+  fields.push({ name: "due_date", label: "Due date", type: "date", value: inv?.due_date || "" });
+  fields.push({ name: "status", label: "Status", type: "select", value: inv?.status || "unpaid", options: INVOICE_STATUS_OPTS });
+  fields.push({ name: "payment_url", label: "Payment link (optional)", type: "url", value: inv?.payment_url || "", placeholder: "https://…", help: "When set, the client sees a “Pay now” button." });
+  if (!editing) {
+    if (projects.length) fields.push({ name: "project_id", label: "Project (optional)", type: "select", value: "", options: [["", "Not linked to a project"]].concat(projects.map(p => [p.id, p.name])) });
+    fields.push({ name: "invoice_number", label: "Invoice number (optional)", placeholder: "Leave blank to number automatically" });
+  }
+  formModal({ title: editing ? "Edit invoice " + inv.invoice_number : "New invoice", intro: editing ? "" : `For ${c.name}. It appears in their portal as soon as you create it, unless it's a draft.`, submit: editing ? "Save changes" : "Create invoice", fields,
+    onSubmit: async v => {
+      const base = { description: v.description.trim(), amount: Number(v.amount), status: v.status, due_date: v.due_date || null, payment_url: (v.payment_url || "").trim() };
+      if (editing) await call("admin_update_invoice", { invoice_id: inv.id, ...base }, true);
+      else await call("admin_create_invoice", { client_id: c.id, currency: v.currency, project_id: v.project_id || null, invoice_number: (v.invoice_number || "").trim(), ...base }, true);
+      toast(editing ? "Invoice saved" : "Invoice created"); await reloadAdmin();
+    } });
 }
 
 /* ---------- boot ---------- */

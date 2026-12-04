@@ -4,6 +4,9 @@ const API = "https://ajouqrblnocyancldrsn.supabase.co/functions/v1/portal-api";
 const SUPABASE_KEY = "sb_publishable_5viIGCWuc6y4IHU8JKfzUg_5VusuTaw"; // publishable key, safe in the browser (used for storage uploads)
 const SUPPORT_EMAIL = "hello@flowlinestudio.co.za";
 
+const PAGE = document.body?.dataset.page || "overview";
+const IS_ADMIN_PAGE = PAGE === "admin" || PAGE === "admin-client";
+const pageHref = id => id === "overview" ? "./index.html" : `./${id}.html`;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const safe = {
@@ -208,7 +211,7 @@ function codeModal({ title, intro, code }) {
 }
 
 /* ---------- shared UI ---------- */
-const brand = () => `<a class="brand" href="#/overview" aria-label="Flowline Studio"><span class="brand-emblem" aria-hidden="true"><img src="./flowline-icon.svg" alt="" width="38" height="38" decoding="async"></span><span class="brand-wordmark"><span>FLOWLINE</span><small>STUDIO</small></span></a>`;
+const brand = () => `<a class="brand" href="${state.admin ? "./admin.html" : "./index.html"}" aria-label="Flowline Studio"><span class="brand-emblem" aria-hidden="true"><img src="./flowline-icon.svg" alt="" width="38" height="38" decoding="async"></span><span class="brand-wordmark"><span>FLOWLINE</span><small>STUDIO</small></span></a>`;
 
 function ring(value, size = 96) {
   const r = 42, c = 2 * Math.PI * r, v = pct(value);
@@ -257,7 +260,7 @@ function loginScreen() {
 function adminLoginScreen() {
   document.title = "Studio workspace — Flowline Studio";
   $("#app").innerHTML = `<main class="auth-shell"><section class="auth-card"><div class="auth-top">${brand()}</div><div class="auth-copy"><div class="eyebrow">TEAM ACCESS</div><h1>Studio<br><span>workspace.</span></h1><p>Sign in to manage client access, projects and updates.</p></div><form id="admin-login" class="login-form"><label for="admin-code">Administrator code</label><input id="admin-code" type="password" autocomplete="current-password" placeholder="Enter admin code" required /><label class="remember-option"><input id="remember-admin" type="checkbox" checked /><span>Remember this device</span></label><button class="btn primary lg">Open workspace ${icon("arrow", 16)}</button><p class="form-error" id="login-error" aria-live="polite"></p></form><div class="auth-foot"><a href="#" id="back-login">← Back to client access</a></div></section>${authSide("admin")}</main>`;
-  $("#back-login").onclick = e => { e.preventDefault(); loginScreen(); };
+  $("#back-login").onclick = e => { e.preventDefault(); if (IS_ADMIN_PAGE) location.href = "./index.html"; else loginScreen(); };
   $("#admin-login").onsubmit = async e => {
     e.preventDefault();
     const b = e.submitter || $(".btn.primary", e.target); b.disabled = true;
@@ -281,7 +284,7 @@ function counts() {
 }
 function navBtn(id, text, short, active) {
   const c = counts()[id];
-  return `<a class="nav-btn ${active === id ? "active" : ""}" href="#/${id}" data-view="${id}" ${active === id ? 'aria-current="page"' : ""}>${icon(id)}<span class="nav-text">${text}</span><span class="nav-short">${short}</span>${c ? `<span class="nav-badge" data-badge="${id}">${c}</span>` : `<span class="nav-badge hidden" data-badge="${id}"></span>`}</a>`;
+  return `<a class="nav-btn ${active === id ? "active" : ""}" href="${pageHref(id)}" data-view="${id}" ${active === id ? 'aria-current="page"' : ""}>${icon(id)}<span class="nav-text">${text}</span><span class="nav-short">${short}</span>${c ? `<span class="nav-badge" data-badge="${id}">${c}</span>` : `<span class="nav-badge hidden" data-badge="${id}"></span>`}</a>`;
 }
 function updateBadges() {
   const c = counts();
@@ -295,40 +298,27 @@ function shell(active, title, subtitle, body) {
 function signOut() {
   state.token = null; state.client = null; state.data = null;
   safe.del("sessionStorage", "flowline_session"); safe.del("localStorage", "flowline_session");
-  history.replaceState(null, "", location.pathname);
-  loginScreen();
+  if (PAGE === "overview") loginScreen(); else location.href = pageHref("overview");
 }
 
 async function loadClient() {
+  if (IS_ADMIN_PAGE) { location.replace(pageHref("overview")); return; }
   const d = await call("client_portal");
   state.client = d.client; state.data = d;
-  const v = viewFromHash();
-  renderView(v || state.view);
+  renderView(VIEWS.some(v => v[0] === PAGE) ? PAGE : "overview");
   startPolling();
 }
-function viewFromHash() {
-  const m = location.hash.match(/^#\/([a-z]+)/);
-  return m && VIEWS.some(v => v[0] === m[1]) ? m[1] : null;
-}
-window.addEventListener("hashchange", () => {
-  if (!state.client || state.admin) return;
-  const v = viewFromHash();
-  if (v && v !== state.view) renderView(v);
-});
 
 function renderView(view) {
   if (!VIEWS.some(v => v[0] === view)) view = "overview";
   state.view = view;
-  const h = "#/" + view;
-  if (location.hash !== h) history.replaceState(null, "", h);
   const [title, subtitle, body] = pages[view]();
   shell(view, title, subtitle, body);
   const vt = VIEWS.find(v => v[0] === view)[1];
   document.title = vt + " — Flowline Studio";
   window.scrollTo({ top: 0 });
   wire[view]?.();
-  $$("[data-go]").forEach(b => b.onclick = e => { e.preventDefault(); renderView(b.dataset.go); });
-  $$("a[data-view]").forEach(a => a.onclick = e => { e.preventDefault(); renderView(a.dataset.view); });
+  $$("[data-go]").forEach(b => b.onclick = e => { e.preventDefault(); location.href = pageHref(b.dataset.go); });
 }
 
 function groupData() {
@@ -623,26 +613,22 @@ function adminCounts(d, id) {
     support: d.support.filter(s => s.client_id === id && (s.status === "open" || s.status === "in_progress")).length,
   };
 }
-function adminRoute() {
-  const m = location.hash.match(/^#\/admin\/([0-9a-fA-F-]{36})(?:\/([a-z]+))?/);
-  return m ? { id: m[1], tab: ADMIN_TABS.some(t => t[0] === m[2]) ? m[2] : "messages" } : null;
-}
+const adminClientHref = (id, tab) => `./admin-client.html?id=${encodeURIComponent(id)}&tab=${tab || "messages"}`;
 function syncAdminRoute() {
-  const r = adminRoute();
-  if (r && clientOf(state.adminData, r.id)) { state.adminClient = r.id; state.adminTab = r.tab; }
-  else state.adminClient = null;
+  state.adminClient = null;
+  if (PAGE !== "admin-client") return;
+  const q = new URLSearchParams(location.search), id = q.get("id"), tab = q.get("tab");
+  if (id && clientOf(state.adminData, id)) { state.adminClient = id; state.adminTab = ADMIN_TABS.some(t => t[0] === tab) ? tab : "messages"; }
+  else location.replace("./admin.html");
 }
-window.addEventListener("hashchange", () => {
-  if (!state.admin || !state.adminData) return;
-  const prev = state.adminClient, prevTab = state.adminTab;
-  syncAdminRoute();
-  if (state.adminClient !== prev || (state.adminClient && state.adminTab !== prevTab)) renderAdmin();
-});
 
 async function loadAdmin() {
   state.adminData = await call("admin_dashboard", {}, true);
   state.admin = true;
+  if (!IS_ADMIN_PAGE) { location.replace("./admin.html"); return; }
   syncAdminRoute();
+  if (PAGE === "admin" && state.adminClient) state.adminClient = null;
+  if (PAGE === "admin-client" && !state.adminClient) return;
   renderAdmin();
   startAdminPolling();
 }
@@ -651,8 +637,7 @@ function adminSignOut() {
   stopPolling();
   state.admin = false; state.adminCode = null; state.adminData = null; state.adminClient = null;
   safe.del("sessionStorage", "flowline_admin"); safe.del("localStorage", "flowline_admin");
-  history.replaceState(null, "", location.pathname);
-  loginScreen();
+  location.href = "./index.html";
 }
 
 function startAdminPolling() {
@@ -742,9 +727,9 @@ function wireAdminHome() {
 function clientDetail(d, c) {
   const tab = state.adminTab, n = adminCounts(d, c.id);
   const contact = [c.company_name, c.contact_email, c.contact_phone].filter(Boolean).map(esc).join(" · ");
-  return `<a class="back-link" href="#/admin">${icon("arrow", 14)} All clients</a>
+  return `<a class="back-link" href="./admin.html">${icon("arrow", 14)} All clients</a>
   <div class="page-heading"><div><h1>${esc(c.name)}</h1><p>${contact || "No contact details yet"}${c.is_active ? "" : ` ${badge("on_hold", "Access disabled")}`}</p></div><div class="head-actions"><button class="btn sm" data-reset-code="${esc(c.id)}">Reset code</button><button class="btn sm" data-toggle-client="${esc(c.id)}">${c.is_active ? "Disable access" : "Enable access"}</button></div></div>
-  <nav class="tabs" aria-label="Client sections">${ADMIN_TABS.map(t => `<a class="tab ${tab === t[0] ? "active" : ""}" href="#/admin/${esc(c.id)}/${t[0]}"${tab === t[0] ? ' aria-current="page"' : ""}>${t[1]}${n[t[0]] ? `<span class="tab-count ${HOT_TABS.has(t[0]) ? "hot" : ""}">${n[t[0]]}</span>` : ""}</a>`).join("")}</nav>
+  <nav class="tabs" aria-label="Client sections">${ADMIN_TABS.map(t => `<a class="tab ${tab === t[0] ? "active" : ""}" href="${adminClientHref(c.id, t[0])}"${tab === t[0] ? ' aria-current="page"' : ""}>${t[1]}${n[t[0]] ? `<span class="tab-count ${HOT_TABS.has(t[0]) ? "hot" : ""}">${n[t[0]]}</span>` : ""}</a>`).join("")}</nav>
   <div id="admin-tab">${adminTabs[tab](d, c)}</div>`;
 }
 function adminThreadHtml(msgs, c) {
@@ -860,7 +845,7 @@ const adminWire = {
 
 function wireAdminTables() {
   const d = state.adminData;
-  $$("[data-open-client]").forEach(b => b.onclick = () => { location.hash = "#/admin/" + b.dataset.openClient + "/" + (b.dataset.openTab || "messages"); });
+  $$("[data-open-client]").forEach(b => b.onclick = () => { location.href = adminClientHref(b.dataset.openClient, b.dataset.openTab); });
   $$("[data-add-project]").forEach(b => b.onclick = () => createProject(b.dataset.addProject));
   $$("[data-toggle-client]").forEach(b => b.onclick = () => {
     const c = clientOf(d, b.dataset.toggleClient);
@@ -947,6 +932,6 @@ async function boot() {
     try { await call("admin_login", { code: state.adminCode }); await loadAdmin(); return; }
     catch { state.adminCode = null; safe.del("sessionStorage", "flowline_admin"); safe.del("localStorage", "flowline_admin"); }
   }
-  loginScreen();
+  if (IS_ADMIN_PAGE) adminLoginScreen(); else loginScreen();
 }
 boot();
